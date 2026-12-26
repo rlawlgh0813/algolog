@@ -212,10 +212,10 @@ const DATA = {
         '이미지 빌드부터 상태 확인 UP 까지 90초 · Spring 기동 6.6초',
         '스모크 테스트 8단계 통과 (MySQL 위 컨테이너)',
         '대기 상태 메모리: 앱 509 MiB · MySQL 445 MiB (docker stats, 로컬)',
-        '배포처: AWS EC2 t3.small · Ubuntu 24.04 (메모리 2 GB, 대기 상태에서 앱과 MySQL 이 1 GB 가까이 씀)',
+        '배포처: Azure VM B1ms · Ubuntu 24.04 (메모리 2 GiB, 대기 상태에서 앱 · MySQL · Redis 가 1 GiB 가까이 씀)',
         '배포 스크립트: 새로 받은 저장소에서 54초에 두 컨테이너 상태 검사 통과 (노트북, 빌드 캐시 있음)',
         'DB 포트 3306 은 같은 컴퓨터에서만 열림 · 다시 실행해도 비밀값 유지',
-        '남은 것: AWS 계정 가입 뒤 실제 서버에 올리기'] },
+        '남은 것: Azure 학생 계정 가입 뒤 실제 서버에 올리기'] },
     { name: '부하 시험 · 색인', tick: '부하 시험', period: '12/29~31', keep: '색인 전 · 후 응답 시간',
       numbers: ['풀이 10만 건 · 동시 사용자 20명 · 앱과 MySQL 각각 CPU 1개 · 메모리 1 GB (2026-12-26, 로컬 Compose)',
         '공개 풀이 최신순 p95 33.9초 → 999 ms · 처리량 0.5 → 28.1건/초 · 실패 37.5% → 0%',
@@ -302,12 +302,12 @@ const DATA = {
     { id: 'ci', layer: 'base', col: 0, stage: 0, name: 'GitHub', sub: '저장소 · push 마다 시험',
       role: '코드 보관, push 마다 통합 시험 실행', tech: 'GitHub · GitHub Actions · Gradle', numbers: [],
       files: ['.github/workflows/ci.yml'] },
-    { id: 'aws', layer: 'base', col: 2, stage: 1, name: 'AWS EC2 한 대', sub: 'Docker Compose',
-      role: 'API 와 저장소를 한 서버에서 실행', tech: 'EC2 t3.small · Ubuntu 24.04 · Docker Compose',
+    { id: 'vm', layer: 'base', col: 2, stage: 1, name: 'Azure VM 한 대', sub: 'Docker Compose',
+      role: 'API 와 저장소를 한 서버에서 실행', tech: 'Azure VM B1ms · Ubuntu 24.04 · Docker Compose',
       statusNote: '배포 스크립트 준비까지, 계정 가입 전',
       numbers: ['앱 이미지 566 MB', '대기 상태 메모리: 앱 540 MiB · MySQL 447 MiB (로컬 Compose)',
         '새로 받은 저장소에서 deploy/up.sh 54초 (노트북, 빌드 캐시 있음)'],
-      files: ['Dockerfile', 'docker-compose.yml', '.env.example', 'deploy/ec2-user-data.sh', 'deploy/up.sh', 'docs/deploy.md'] },
+      files: ['Dockerfile', 'docker-compose.yml', '.env.example', 'deploy/first-boot.sh', 'deploy/up.sh', 'docs/deploy.md'] },
   ],
   // kind: req 요청 · 명령 / res 결과 · 이벤트 / log 기록 · 지표 수집. 두 끝이 모두 보일 때 그린다
   lines: [
@@ -323,7 +323,7 @@ const DATA = {
     { from: 'consumer', to: 'mysql', kind: 'req', label: '통계 갱신' },
     { from: 'controller', to: 'prometheus', kind: 'log', label: '지표 수집' },
     { from: 'prometheus', to: 'grafana', kind: 'log', label: '지표 조회' },
-    { from: 'ci', to: 'aws', kind: 'req', label: '코드 받아 실행 (git pull · deploy/up.sh)' },
+    { from: 'ci', to: 'vm', kind: 'req', label: '코드 받아 실행 (git pull · deploy/up.sh)' },
   ],
   // 고른 단계에 없는 요소는 건너뛴다
   traces: {

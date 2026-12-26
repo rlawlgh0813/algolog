@@ -125,7 +125,7 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
 
 ### Next
 
-- AWS EC2 배포 (스크립트와 절차는 준비됨: [Deploy](docs/deploy.md))
+- Azure VM 배포 (스크립트와 절차는 준비됨: [Deploy](docs/deploy.md))
 - Kafka 로 통계 계산 분리
 - Prometheus · Grafana 관측
 

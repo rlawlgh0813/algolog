@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img" aria-labelledby="t d">
   <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
-  <title id="t">AWS EC2 배포 순서</title>
-  <desc id="d">AWS 콘솔에서 계정, 예산 알림, 서버, 고정 주소를 차례로 만든다. 서버를 만들 때 넣은 스크립트가 서버 안에서 Docker 설치, 저장소 받기, 비밀값 생성, 빌드와 실행을 차례로 하고, 바깥에서 상태 검사 주소로 확인한다.</desc>
+  <title id="t">Azure VM 배포 순서</title>
+  <desc id="d">Azure 포털에서 계정, 서버, 열 포트, 고정 주소를 차례로 정한다. 서버를 만들 때 넣은 스크립트가 서버 안에서 Docker 설치, 저장소 받기, 비밀값 생성, 빌드와 실행을 차례로 하고, 바깥에서 상태 검사 주소로 확인한다.</desc>
   <style>
     text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
     .name { font-size: 17px; font-weight: 700; }
@@ -21,37 +21,37 @@
   <rect width="1000" height="520" fill="#ffffff"/>
 
   <rect class="zone" x="24" y="20" width="952" height="140" rx="10"/>
-  <text class="tech" x="40" y="42">AWS 콘솔 [사람이 한 번]</text>
+  <text class="tech" x="40" y="42">Azure 포털 [사람이 한 번]</text>
 
   <rect class="box" x="44" y="58" width="204" height="84" rx="6"/>
   <text class="name" x="146" y="88" text-anchor="middle">계정</text>
-  <text class="tech" x="146" y="110" text-anchor="middle">[무료 플랜 · 크레딧 $100]</text>
-  <text class="tech" x="146" y="128" text-anchor="middle">[리전 서울]</text>
+  <text class="tech" x="146" y="110" text-anchor="middle">[Azure for Students · $100]</text>
+  <text class="tech" x="146" y="128" text-anchor="middle">[카드 없음 · 학교 메일 인증]</text>
 
   <rect class="box" x="280" y="58" width="204" height="84" rx="6"/>
-  <text class="name" x="382" y="88" text-anchor="middle">예산 알림</text>
-  <text class="tech" x="382" y="110" text-anchor="middle">[Budgets · Zero spend]</text>
-  <text class="tech" x="382" y="128" text-anchor="middle">[청구가 생기면 메일]</text>
+  <text class="name" x="382" y="88" text-anchor="middle">서버</text>
+  <text class="tech" x="382" y="110" text-anchor="middle">[B1ms · Ubuntu 24.04]</text>
+  <text class="tech" x="382" y="128" text-anchor="middle">[메모리 2 GiB · 디스크 30 GiB]</text>
 
   <rect class="box" x="516" y="58" width="204" height="84" rx="6"/>
-  <text class="name" x="618" y="88" text-anchor="middle">서버</text>
-  <text class="tech" x="618" y="110" text-anchor="middle">[EC2 t3.small · Ubuntu 24.04]</text>
-  <text class="tech" x="618" y="128" text-anchor="middle">[22 내 IP 만 · 8080 공개]</text>
+  <text class="name" x="618" y="88" text-anchor="middle">열 포트</text>
+  <text class="tech" x="618" y="110" text-anchor="middle">[22 내 IP 만 · 8080 공개]</text>
+  <text class="tech" x="618" y="128" text-anchor="middle">[3306 · 6379 는 서버 안에서만]</text>
 
   <rect class="box" x="752" y="58" width="204" height="84" rx="6"/>
   <text class="name" x="854" y="88" text-anchor="middle">고정 주소</text>
-  <text class="tech" x="854" y="110" text-anchor="middle">[Elastic IP]</text>
+  <text class="tech" x="854" y="110" text-anchor="middle">[공인 IP · 서버와 함께 생김]</text>
   <text class="tech" x="854" y="128" text-anchor="middle">[껐다 켜도 같은 주소]</text>
 
   <path class="req" d="M248 100H278" marker-end="url(#f-req)"/>
   <path class="req" d="M484 100H514" marker-end="url(#f-req)"/>
   <path class="req" d="M720 100H750" marker-end="url(#f-req)"/>
 
-  <path class="req" d="M618 142V190H146V246" marker-end="url(#f-req)"/>
-  <text class="lreq" x="382" y="182" text-anchor="middle">User data 칸에 스크립트 붙여넣기</text>
+  <path class="req" d="M382 142V190H146V246" marker-end="url(#f-req)"/>
+  <text class="lreq" x="396" y="184">Custom data 칸에 스크립트 붙여넣기</text>
 
   <rect class="zone" x="24" y="208" width="952" height="142" rx="10"/>
-  <text class="tech" x="430" y="230">서버 안 [첫 부팅 때 자동 · deploy/ec2-user-data.sh]</text>
+  <text class="tech" x="430" y="230">서버 안 [첫 부팅 때 자동 · deploy/first-boot.sh]</text>
 
   <rect class="box" x="44" y="248" width="204" height="84" rx="6"/>
   <text class="name" x="146" y="278" text-anchor="middle">설치</text>
@@ -71,7 +71,7 @@
   <rect class="box" x="752" y="248" width="204" height="84" rx="6"/>
   <text class="name" x="854" y="278" text-anchor="middle">빌드 · 실행</text>
   <text class="tech" x="854" y="300" text-anchor="middle">[docker compose up --wait]</text>
-  <text class="tech" x="854" y="318" text-anchor="middle">[MySQL → 앱 :8080]</text>
+  <text class="tech" x="854" y="318" text-anchor="middle">[MySQL · Redis → 앱 :8080]</text>
 
   <path class="req" d="M248 290H278" marker-end="url(#f-req)"/>
   <path class="req" d="M484 290H514" marker-end="url(#f-req)"/>
