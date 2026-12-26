@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="t d">
+  <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
+  <title id="t">공개 풀이 목록 요청 한 건의 조회 경로 (총 건수 캐시 전후)</title>
+  <desc id="d">캐시를 쓰기 전에는 요청마다 MySQL 에 목록 쿼리와 총 건수 쿼리를 보낸다. 캐시를 쓴 뒤에는 목록만 MySQL 에서 읽고 총 건수는 Redis 에서 읽으며, Redis 에 값이 없을 때만 MySQL 에서 세어 10초 동안 저장한다.</desc>
+  <style>
+    text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
+    .name { font-size: 17px; font-weight: 700; }
+    .tech { font-size: 13px; fill: #5e5e5e; }
+    .box { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; }
+    .zone { fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 2 5; }
+    .req { fill: none; stroke: #1f6fd0; stroke-width: 2; }
+    .rare { fill: none; stroke: #1f6fd0; stroke-width: 2; stroke-dasharray: 7 5; }
+    .lreq { font-size: 13px; fill: #1f6fd0; }
+    .leg { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="c-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fd0"/></marker>
+  </defs>
+  <rect width="960" height="500" fill="#ffffff"/>
+
+  <rect class="zone" x="24" y="20" width="912" height="150" rx="10"/>
+  <text class="tech" x="40" y="42">캐시 전 [요청마다 쿼리 2개]</text>
+
+  <rect class="box" x="60" y="62" width="230" height="84" rx="6"/>
+  <text class="name" x="175" y="98" text-anchor="middle">공개 목록 API</text>
+  <text class="tech" x="175" y="120" text-anchor="middle">[SolutionRecordService]</text>
+
+  <rect class="box" x="670" y="62" width="230" height="84" rx="6"/>
+  <text class="name" x="785" y="98" text-anchor="middle">MySQL</text>
+  <text class="tech" x="785" y="120" text-anchor="middle">[풀이 10만 건]</text>
+
+  <path class="req" d="M290 86H668" marker-end="url(#c-req)"/>
+  <text class="lreq" x="479" y="78" text-anchor="middle">목록 20건 [0.2 ms]</text>
+  <path class="req" d="M290 122H668" marker-end="url(#c-req)"/>
+  <text class="lreq" x="479" y="140" text-anchor="middle">총 건수 [15~18 ms · 공개 7만 줄을 셈]</text>
+
+  <rect class="zone" x="24" y="196" width="912" height="238" rx="10"/>
+  <text class="tech" x="40" y="218">캐시 후 [총 건수는 조건마다 10초에 한 번만 셈]</text>
+
+  <rect class="box" x="60" y="238" width="230" height="84" rx="6"/>
+  <text class="name" x="175" y="274" text-anchor="middle">공개 목록 API</text>
+  <text class="tech" x="175" y="296" text-anchor="middle">[PublicRecordCounter]</text>
+
+  <rect class="box" x="670" y="238" width="230" height="64" rx="6"/>
+  <text class="name" x="785" y="265" text-anchor="middle">MySQL</text>
+  <text class="tech" x="785" y="287" text-anchor="middle">[풀이 10만 건]</text>
+
+  <rect class="box" x="670" y="346" width="230" height="64" rx="6"/>
+  <text class="name" x="785" y="373" text-anchor="middle">Redis</text>
+  <text class="tech" x="785" y="395" text-anchor="middle">[조건별 키 · 10초 뒤 삭제]</text>
+
+  <path class="req" d="M290 258H668" marker-end="url(#c-req)"/>
+  <text class="lreq" x="479" y="250" text-anchor="middle">목록 20건 [요청마다]</text>
+  <path class="rare" d="M290 286H668" marker-end="url(#c-req)"/>
+  <text class="lreq" x="479" y="304" text-anchor="middle">총 건수 세기 [Redis 에 없을 때만 · 0.2%]</text>
+  <path class="req" d="M175 322V378H668" marker-end="url(#c-req)"/>
+  <text class="lreq" x="430" y="370" text-anchor="middle">총 건수 읽기 [요청마다 · 99.8% 는 여기서 끝남]</text>
+  <text class="tech" x="430" y="398" text-anchor="middle">Redis 가 응답하지 않으면 MySQL 에서 세어 응답</text>
+
+  <path class="req" d="M44 462H84" marker-end="url(#c-req)"/>
+  <text class="leg" x="94" y="467">요청마다</text>
+  <path class="rare" d="M190 462H230" marker-end="url(#c-req)"/>
+  <text class="leg" x="240" y="467">가끔 (값이 없을 때)</text>
+</svg>

@@ -118,10 +118,14 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
   - N+1 제거(SQL 22개 → 2개), 정렬용 · 개수용 색인, 값이 있는 조건만 넣는 동적 쿼리
   - 공개 풀이 최신순 p95 33.9초 → 999 ms, 실패율 37.5% → 0% ([Performance](docs/performance.md))
 
+- 조회 캐시
+  - 공개 목록의 총 건수만 Redis 에 10초 동안 보관 (목록 내용은 요청마다 DB 에서 읽음)
+  - 공개 풀이 최신순 처리량 51.7 → 495건/초, p95 617 → 73 ms (캐시 켬 · 끔을 번갈아 세 번 잰 중앙값)
+  - Redis 가 멈춰도 DB 에서 세어 응답
+
 ### Next
 
 - AWS EC2 배포 (스크립트와 절차는 준비됨: [Deploy](docs/deploy.md))
-- Redis 조회 캐시
 - Kafka 로 통계 계산 분리
 - Prometheus · Grafana 관측
 
@@ -211,6 +215,7 @@ erDiagram
 | Language | `Java 17` |
 | Framework | `Spring Boot`, `Spring Web MVC` |
 | Persistence | `Spring Data JPA`, `H2`, `MySQL` |
+| Cache | `Redis`, `Spring Cache` |
 | Security | `Spring Security`, `JWT` |
 | Validation | `Bean Validation` |
 | Build | `Gradle` |
@@ -274,11 +279,13 @@ H2 Console:
 
 Use the `mysql` profile when you want to run AlgoLog against MySQL.
 
-Start MySQL:
+Start MySQL and Redis:
 
 ```bash
-docker compose up -d mysql
+docker compose up -d mysql redis
 ```
+
+Redis 는 공개 목록의 총 건수 캐시에만 씁니다. Redis 가 없어도 애플리케이션은 동작하고, 총 건수를 매번 DB 에서 셉니다.
 
 Run the application with the MySQL profile:
 
@@ -338,6 +345,8 @@ MySQL profile environment variables:
 | `MYSQL_USERNAME` | `algolog` | MySQL user |
 | `MYSQL_PASSWORD` | `algolog` | MySQL password |
 | `JWT_SECRET` | required | JWT signing secret |
+| `REDIS_HOST` | `localhost` | Redis host for the count cache |
+| `CACHE_TTL` | `10s` | How long a cached total count is kept |
 | `JWT_ACCESS_TOKEN_EXPIRATION_MILLIS` | `3600000` | Access token lifetime |
 | `JPA_DDL_AUTO` | `validate` | Hibernate schema validation mode |
 
