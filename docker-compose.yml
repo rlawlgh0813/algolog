@@ -6,9 +6,9 @@ services:
       - "3306:3306"
     environment:
       MYSQL_DATABASE: algolog
-      MYSQL_USER: algolog
-      MYSQL_PASSWORD: algolog
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: ${MYSQL_USER:-algolog}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-algolog}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       TZ: Asia/Seoul
     command:
       - --character-set-server=utf8mb4
@@ -21,6 +21,30 @@ services:
       start_period: 30s
     volumes:
       - mysql-data:/var/lib/mysql
+
+  app:
+    build: .
+    image: algolog-app
+    container_name: algolog-app
+    profiles: ["app"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      MYSQL_URL: jdbc:mysql://mysql:3306/algolog?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      MYSQL_USERNAME: ${MYSQL_USER:-algolog}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-algolog}
+      JWT_SECRET: ${JWT_SECRET:-}
+      TZ: Asia/Seoul
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
 
 volumes:
   mysql-data:

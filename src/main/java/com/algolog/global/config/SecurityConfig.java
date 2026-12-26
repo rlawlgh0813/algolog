@@ -47,7 +47,8 @@ public class SecurityConfig {
                     "/api/auth/login",
                     "/h2-console/**",
                     "/swagger-ui/**",
-                    "/v3/api-docs/**"
+                    "/v3/api-docs/**",
+                    "/actuator/health"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/solution-records").permitAll()

@@ -1,0 +1,9 @@
+# Author: Jiho Kim <rlawlgh0813@gmail.com>
+.git
+.github
+.gradle
+build
+docs
+scripts
+.env
+*.md

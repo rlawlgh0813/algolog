@@ -30,6 +30,10 @@ public class JwtTokenProvider {
         @Value("${algolog.jwt.secret}") String secret,
         @Value("${algolog.jwt.access-token-expiration-millis}") long accessTokenExpirationMillis
     ) {
+        // HS256 은 256비트 이상 키를 요구한다(RFC 7518). 비어 있거나 짧으면 기동 단계에서 멈춘다.
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT secret 은 32바이트 이상이어야 합니다. JWT_SECRET 환경변수를 확인하세요.");
+        }
         this.secret = secret;
         this.accessTokenExpirationMillis = accessTokenExpirationMillis;
         this.clock = Clock.systemUTC();
