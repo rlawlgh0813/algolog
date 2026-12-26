@@ -106,14 +106,28 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
   - JWT Bearer 인증 입력 지원
   - Auth, Problem, SolutionRecord, CounterExample, Public API 그룹 제공
 
+- 운영 준비
+  - MySQL 프로필과 Flyway migration
+  - Docker 이미지(멀티 스테이지)와 Docker Compose 실행
+  - 상태 확인 주소 `/actuator/health`
+  - 동시 요청에서의 중복 가입 · 중복 문제 등록을 `409` 로 응답
+  - 잘못된 요청(깨진 JSON, 없는 주소, 지원하지 않는 메서드)을 `4xx` 공통 오류 형식으로 응답
+
 ### Next
 
-- MySQL 환경 분리와 배포 준비
-- Flyway 기반 DB migration 도입
-- API smoke test script 또는 collection 추가
-- 테스트 커버리지와 JWT 보안 강화
+- AWS 배포
+- 풀이 10만 건 부하 시험과 색인
+- Redis 조회 캐시
+- Kafka 로 통계 계산 분리
+- Prometheus · Grafana 관측
 
 ## Architecture
+
+실선 상자는 지금 구현된 것, 점선 상자는 `Next` 에서 더할 것입니다.
+
+![AlgoLog 구조](docs/images/architecture-plan.svg)
+
+### ERD
 
 ```mermaid
 erDiagram
@@ -285,6 +299,27 @@ Remove the local MySQL data volume:
 
 ```bash
 docker compose down -v
+```
+
+## Run With Docker
+
+애플리케이션과 MySQL 을 컨테이너로 함께 실행합니다. Java 설치 없이 Docker 만 있으면 됩니다.
+
+```bash
+cp .env.example .env   # JWT_SECRET 에 32바이트 이상 임의 값을 넣습니다
+docker compose --profile app up -d --build
+curl http://localhost:8080/actuator/health
+BASE_URL=http://localhost:8080 ./scripts/smoke-test.sh
+```
+
+`JWT_SECRET` 이 비어 있거나 32바이트보다 짧으면 애플리케이션이 기동 단계에서 멈춥니다.
+
+![Docker 이미지 빌드와 Compose 실행 구성](docs/images/docker-run.svg)
+
+Stop:
+
+```bash
+docker compose --profile app down
 ```
 
 MySQL profile environment variables:

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="t d">
+  <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
+  <title id="t">같은 이메일 동시 가입의 경쟁 조건</title>
+  <desc id="d">요청 A 와 요청 B 가 같은 이메일로 동시에 가입한다. 둘 다 중복 검사에서 없음을 받고, A 의 저장은 성공하지만 B 의 저장은 유니크 제약 위반으로 실패한다. 고치기 전에는 B 가 500 을 받았고, 고친 뒤에는 409 를 받는다.</desc>
+  <style>
+    text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
+    .name { font-size: 17px; font-weight: 700; }
+    .tech { font-size: 13px; fill: #5e5e5e; }
+    .box { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; }
+    .old { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; stroke-dasharray: 6 5; }
+    .new { fill: #ffffff; stroke: #1f1f1f; stroke-width: 3.2; }
+    .life { stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 3 5; }
+    .gap { fill: #f4f4f4; }
+    .req { fill: none; stroke: #1f6fd0; stroke-width: 2; }
+    .res { fill: none; stroke: #1e8e4e; stroke-width: 2; }
+    .lreq { font-size: 14px; fill: #1f6fd0; }
+    .lres { font-size: 14px; fill: #1e8e4e; }
+    .note { font-size: 13px; fill: #5e5e5e; }
+  </style>
+  <defs>
+    <marker id="s-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fd0"/></marker>
+    <marker id="s-res" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1e8e4e"/></marker>
+  </defs>
+  <rect width="960" height="560" fill="#ffffff"/>
+
+  <rect class="box" x="80" y="24" width="200" height="56" rx="6"/>
+  <text class="name" x="180" y="49" text-anchor="middle">가입 요청 A</text>
+  <text class="tech" x="180" y="69" text-anchor="middle">[POST /api/auth/signup]</text>
+
+  <rect class="box" x="370" y="24" width="220" height="56" rx="6"/>
+  <text class="name" x="480" y="49" text-anchor="middle">users 테이블</text>
+  <text class="tech" x="480" y="69" text-anchor="middle">[email UNIQUE 제약]</text>
+
+  <rect class="box" x="680" y="24" width="200" height="56" rx="6"/>
+  <text class="name" x="780" y="49" text-anchor="middle">가입 요청 B</text>
+  <text class="tech" x="780" y="69" text-anchor="middle">[같은 이메일]</text>
+
+  <line class="life" x1="180" y1="80" x2="180" y2="420"/>
+  <line class="life" x1="480" y1="80" x2="480" y2="420"/>
+  <line class="life" x1="780" y1="80" x2="780" y2="420"/>
+
+  <rect class="gap" x="60" y="232" width="840" height="34"/>
+  <text class="note" x="480" y="254" text-anchor="middle">두 요청 모두 중복 검사를 통과한 상태</text>
+
+  <path class="req" d="M180 120H478" marker-end="url(#s-req)"/>
+  <text class="lreq" x="330" y="112" text-anchor="middle">1 existsByEmail</text>
+  <path class="res" d="M480 150H182" marker-end="url(#s-res)"/>
+  <text class="lres" x="330" y="170" text-anchor="middle">없음</text>
+
+  <path class="req" d="M780 190H482" marker-end="url(#s-req)"/>
+  <text class="lreq" x="630" y="182" text-anchor="middle">2 existsByEmail</text>
+  <path class="res" d="M480 220H778" marker-end="url(#s-res)"/>
+  <text class="lres" x="630" y="212" text-anchor="middle">없음</text>
+
+  <path class="req" d="M180 300H478" marker-end="url(#s-req)"/>
+  <text class="lreq" x="330" y="292" text-anchor="middle">3 INSERT</text>
+  <path class="res" d="M480 330H182" marker-end="url(#s-res)"/>
+  <text class="lres" x="330" y="350" text-anchor="middle">저장 성공</text>
+
+  <path class="req" d="M780 370H482" marker-end="url(#s-req)"/>
+  <text class="lreq" x="630" y="362" text-anchor="middle">4 INSERT</text>
+  <path class="res" d="M480 400H778" marker-end="url(#s-res)"/>
+  <text class="lres" x="630" y="420" text-anchor="middle">유니크 제약 위반</text>
+
+  <rect class="box" x="80" y="452" width="200" height="56" rx="6"/>
+  <text class="name" x="180" y="477" text-anchor="middle">201 Created</text>
+  <text class="tech" x="180" y="497" text-anchor="middle">[1건]</text>
+
+  <rect class="old" x="470" y="452" width="200" height="56" rx="6"/>
+  <text class="name" x="570" y="477" text-anchor="middle">500</text>
+  <text class="tech" x="570" y="497" text-anchor="middle">[고치기 전 · 9건]</text>
+
+  <rect class="new" x="690" y="452" width="240" height="56" rx="6"/>
+  <text class="name" x="810" y="477" text-anchor="middle">409 DUPLICATE_EMAIL</text>
+  <text class="tech" x="810" y="497" text-anchor="middle">[고친 뒤 · 9건]</text>
+
+  <text class="note" x="80" y="540">동시 요청 10건 통합 테스트 결과. 파란 선은 요청, 초록 선은 응답.</text>
+</svg>

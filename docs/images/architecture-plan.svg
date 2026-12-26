@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="t d">
+  <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
+  <title id="t">AlgoLog 구조: 지금 있는 것과 더할 것</title>
+  <desc id="d">사용자와 부하 시험기가 서버 한 대 안의 AlgoLog API 로 요청을 보낸다. API 는 MySQL 을 읽고 쓰고, Redis 로 조회를 캐시하고, Kafka 로 풀이 등록 이벤트를 보낸다. 통계 소비자가 이벤트를 받아 통계를 갱신하고, Prometheus 와 Grafana 가 지표를 모은다. 실선 상자는 지금 있는 것, 점선 상자는 더할 것이다.</desc>
+  <style>
+    text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
+    .name { font-size: 17px; font-weight: 700; }
+    .tech { font-size: 13px; fill: #5e5e5e; }
+    .now { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; }
+    .plan { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; stroke-dasharray: 6 5; }
+    .zone { fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 2 5; }
+    .req { fill: none; stroke: #1f6fd0; stroke-width: 2; }
+    .evt { fill: none; stroke: #1e8e4e; stroke-width: 2; }
+    .rec { fill: none; stroke: #7a7a7a; stroke-width: 2; stroke-dasharray: 5 5; }
+    .lreq { font-size: 13px; fill: #1f6fd0; }
+    .levt { font-size: 13px; fill: #1e8e4e; }
+    .lrec { font-size: 13px; fill: #6a6a6a; }
+    .leg { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="a-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fd0"/></marker>
+    <marker id="a-evt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1e8e4e"/></marker>
+    <marker id="a-rec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker>
+  </defs>
+  <rect width="960" height="640" fill="#ffffff"/>
+
+  <rect class="zone" x="40" y="150" width="880" height="380" rx="10"/>
+  <text class="tech" x="56" y="172">서버 한 대 [AWS EC2 · Docker Compose]</text>
+
+  <rect class="now" x="330" y="30" width="180" height="64" rx="6"/>
+  <text class="name" x="420" y="57" text-anchor="middle">사용자</text>
+  <text class="tech" x="420" y="79" text-anchor="middle">[브라우저 · curl]</text>
+
+  <rect class="plan" x="570" y="30" width="180" height="64" rx="6"/>
+  <text class="name" x="660" y="57" text-anchor="middle">부하 시험기</text>
+  <text class="tech" x="660" y="79" text-anchor="middle">[k6]</text>
+
+  <rect class="now" x="360" y="190" width="240" height="64" rx="6"/>
+  <text class="name" x="480" y="217" text-anchor="middle">AlgoLog API</text>
+  <text class="tech" x="480" y="239" text-anchor="middle">[Spring Boot 4 · Java 17]</text>
+
+  <rect class="now" x="80" y="330" width="200" height="64" rx="6"/>
+  <text class="name" x="180" y="357" text-anchor="middle">MySQL</text>
+  <text class="tech" x="180" y="379" text-anchor="middle">[8.4 · Flyway]</text>
+
+  <rect class="plan" x="380" y="330" width="200" height="64" rx="6"/>
+  <text class="name" x="480" y="357" text-anchor="middle">Redis</text>
+  <text class="tech" x="480" y="379" text-anchor="middle">[조회 캐시]</text>
+
+  <rect class="plan" x="680" y="330" width="200" height="64" rx="6"/>
+  <text class="name" x="780" y="357" text-anchor="middle">Kafka</text>
+  <text class="tech" x="780" y="379" text-anchor="middle">[풀이 등록 이벤트]</text>
+
+  <rect class="plan" x="380" y="446" width="200" height="64" rx="6"/>
+  <text class="name" x="480" y="473" text-anchor="middle">통계 소비자</text>
+  <text class="tech" x="480" y="495" text-anchor="middle">[Spring Kafka]</text>
+
+  <rect class="plan" x="650" y="446" width="230" height="64" rx="6"/>
+  <text class="name" x="765" y="473" text-anchor="middle">Prometheus · Grafana</text>
+  <text class="tech" x="765" y="495" text-anchor="middle">[지표 · 대시보드]</text>
+
+  <rect class="now" x="40" y="560" width="240" height="60" rx="6"/>
+  <text class="name" x="160" y="585" text-anchor="middle">GitHub Actions</text>
+  <text class="tech" x="160" y="606" text-anchor="middle">[시험 · 이미지 빌드]</text>
+
+  <path class="req" d="M420 94V188" marker-end="url(#a-req)"/>
+  <text class="lreq" x="410" y="128" text-anchor="end">HTTP 요청 [REST · JWT]</text>
+
+  <path class="req" d="M660 94V126H540V188" marker-end="url(#a-req)"/>
+  <text class="lreq" x="672" y="118">부하 [HTTP]</text>
+
+  <path class="req" d="M400 254V292H180V328" marker-end="url(#a-req)"/>
+  <text class="lreq" x="290" y="284" text-anchor="middle">읽기 · 쓰기 [JDBC]</text>
+
+  <path class="req" d="M480 254V328" marker-end="url(#a-req)"/>
+  <text class="lreq" x="490" y="312">조회 캐시</text>
+
+  <path class="evt" d="M560 254V292H780V328" marker-end="url(#a-evt)"/>
+  <text class="levt" x="670" y="284" text-anchor="middle">풀이 등록 이벤트</text>
+
+  <path class="evt" d="M740 394V420H480V444" marker-end="url(#a-evt)"/>
+  <text class="levt" x="610" y="412" text-anchor="middle">이벤트 전달 (중복 가능)</text>
+
+  <path class="req" d="M380 478H180V396" marker-end="url(#a-req)"/>
+  <text class="lreq" x="280" y="470" text-anchor="middle">통계 갱신</text>
+
+  <path class="rec" d="M880 478H900V222H602" marker-end="url(#a-rec)"/>
+  <text class="lrec" x="750" y="214" text-anchor="middle">지표 수집 [HTTP]</text>
+
+  <path class="req" d="M160 560V532" marker-end="url(#a-req)"/>
+  <text class="lreq" x="172" y="551">이미지 배포</text>
+
+  <rect class="now" x="330" y="566" width="26" height="16" rx="3"/>
+  <text class="leg" x="364" y="579">지금 있음</text>
+  <rect class="plan" x="450" y="566" width="26" height="16" rx="3"/>
+  <text class="leg" x="484" y="579">더할 것</text>
+  <path class="req" d="M330 606H356"/>
+  <text class="leg" x="364" y="611">요청 · 명령</text>
+  <path class="evt" d="M450 606H476"/>
+  <text class="leg" x="484" y="611">결과 · 이벤트</text>
+  <path class="rec" d="M590 606H616"/>
+  <text class="leg" x="624" y="611">기록 · 지표</text>
+</svg>

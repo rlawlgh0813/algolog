@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="t d">
+  <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
+  <title id="t">Docker 이미지 빌드와 Compose 실행 구성</title>
+  <desc id="d">소스 코드를 JDK 17 단계에서 jar 로 만들고, JRE 17 단계에 jar 만 담아 실행 이미지를 만든다. Docker Compose 가 이 이미지와 MySQL 을 함께 띄우고, 비밀값은 저장소 밖의 .env 파일에서 환경변수로 넣는다.</desc>
+  <style>
+    text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
+    .name { font-size: 17px; font-weight: 700; }
+    .tech { font-size: 13px; fill: #5e5e5e; }
+    .box { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; }
+    .file { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; stroke-dasharray: 6 5; }
+    .zone { fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 2 5; }
+    .req { fill: none; stroke: #1f6fd0; stroke-width: 2; }
+    .cfg { fill: none; stroke: #7a7a7a; stroke-width: 2; stroke-dasharray: 5 5; }
+    .lreq { font-size: 13px; fill: #1f6fd0; }
+    .lcfg { font-size: 13px; fill: #6a6a6a; }
+    .leg { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="d-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fd0"/></marker>
+    <marker id="d-cfg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker>
+  </defs>
+  <rect width="960" height="500" fill="#ffffff"/>
+
+  <rect class="zone" x="30" y="24" width="900" height="130" rx="10"/>
+  <text class="tech" x="46" y="46">이미지 빌드 [Dockerfile · 2단계]</text>
+
+  <rect class="file" x="60" y="66" width="190" height="64" rx="6"/>
+  <text class="name" x="155" y="93" text-anchor="middle">소스 코드</text>
+  <text class="tech" x="155" y="115" text-anchor="middle">[src · build.gradle]</text>
+
+  <rect class="box" x="350" y="66" width="220" height="64" rx="6"/>
+  <text class="name" x="460" y="93" text-anchor="middle">1단계 빌드</text>
+  <text class="tech" x="460" y="115" text-anchor="middle">[JDK 17 · gradlew bootJar]</text>
+
+  <rect class="box" x="670" y="66" width="230" height="64" rx="6"/>
+  <text class="name" x="785" y="93" text-anchor="middle">2단계 실행 이미지</text>
+  <text class="tech" x="785" y="115" text-anchor="middle">[JRE 17 · 비루트 사용자 · 566 MB]</text>
+
+  <path class="req" d="M250 98H348" marker-end="url(#d-req)"/>
+  <text class="lreq" x="299" y="88" text-anchor="middle">복사</text>
+  <path class="req" d="M570 98H668" marker-end="url(#d-req)"/>
+  <text class="lreq" x="619" y="88" text-anchor="middle">app.jar</text>
+
+  <rect class="zone" x="300" y="200" width="630" height="230" rx="10"/>
+  <text class="tech" x="316" y="222">실행 [docker compose --profile app]</text>
+
+  <rect class="box" x="40" y="250" width="200" height="64" rx="6"/>
+  <text class="name" x="140" y="277" text-anchor="middle">스모크 테스트</text>
+  <text class="tech" x="140" y="299" text-anchor="middle">[curl · 8단계 통과]</text>
+
+  <rect class="box" x="340" y="250" width="240" height="64" rx="6"/>
+  <text class="name" x="460" y="277" text-anchor="middle">algolog-app</text>
+  <text class="tech" x="460" y="299" text-anchor="middle">[Spring Boot · :8080 · 기동 6.6초]</text>
+
+  <rect class="box" x="690" y="250" width="210" height="64" rx="6"/>
+  <text class="name" x="795" y="277" text-anchor="middle">MySQL</text>
+  <text class="tech" x="795" y="299" text-anchor="middle">[8.4 · 볼륨 mysql-data]</text>
+
+  <rect class="file" x="340" y="350" width="240" height="60" rx="6"/>
+  <text class="name" x="460" y="375" text-anchor="middle">.env</text>
+  <text class="tech" x="460" y="396" text-anchor="middle">[JWT_SECRET · DB 암호 · 저장소 밖]</text>
+
+  <path class="req" d="M785 130V176H560V248" marker-end="url(#d-req)"/>
+  <text class="lreq" x="650" y="168" text-anchor="middle">컨테이너 실행</text>
+
+  <path class="req" d="M240 282H338" marker-end="url(#d-req)"/>
+  <text class="lreq" x="268" y="272" text-anchor="middle">HTTP</text>
+
+  <path class="req" d="M580 282H688" marker-end="url(#d-req)"/>
+  <text class="lreq" x="634" y="272" text-anchor="middle">JDBC</text>
+  <text class="lreq" x="634" y="302" text-anchor="middle">Flyway V1</text>
+
+  <path class="cfg" d="M460 350V316" marker-end="url(#d-cfg)"/>
+  <text class="lcfg" x="472" y="338">환경변수</text>
+
+  <rect class="box" x="40" y="462" width="26" height="16" rx="3"/>
+  <text class="leg" x="74" y="475">실행 단위</text>
+  <rect class="file" x="160" y="462" width="26" height="16" rx="3"/>
+  <text class="leg" x="194" y="475">파일</text>
+  <path class="req" d="M250 470H276"/>
+  <text class="leg" x="284" y="475">요청 · 명령</text>
+  <path class="cfg" d="M380 470H406"/>
+  <text class="leg" x="414" y="475">설정 주입</text>
+</svg>

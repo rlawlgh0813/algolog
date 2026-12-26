@@ -207,6 +207,8 @@ JPA cascade는 편리하지만 연관관계 방향과 객체 그래프를 넓힌
 
 `AuthService.signup` 은 `existsByEmail` 로 중복을 확인한 뒤 `save` 한다. 확인과 저장 사이에 다른 요청이 먼저 저장하면, 확인을 통과한 요청이 `users.email` 유니크 제약에 걸려 `DataIntegrityViolationException` 을 던진다. 이 예외를 처리하는 곳이 없어 공통 `Exception` 처리기가 `500` 으로 응답했다.
 
+![같은 이메일 동시 가입의 경쟁 조건](images/signup-race.svg)
+
 ### 해결
 
 `save` 를 `try` 로 감싸 `DataIntegrityViolationException` 을 `DUPLICATE_EMAIL`(409)로 바꿨다. 문제 등록(`ProblemService.create`)에는 이미 같은 처리가 있었고, 두 경로 모두 동시 요청 10개 테스트로 `201` 1건과 `409` 9건을 확인했다.
