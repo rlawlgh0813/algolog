@@ -127,6 +127,8 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
 
 ![AlgoLog 구조](docs/images/architecture-plan.svg)
 
+3D 로 돌려 보는 구조도: [docs/architecture/index.html](docs/architecture/index.html) (내려받아 브라우저로 엽니다. 단계 슬라이더, 요소별 잰 숫자, 요청 따라가기)
+
 ### ERD
 
 ```mermaid
