@@ -3,6 +3,7 @@
 # 사용: loadtest/run.sh <결과 이름>   →  loadtest/results/<결과 이름>.json
 #   일부 장면만: SCENES=public_latest,public_filtered loadtest/run.sh <결과 이름>
 #   다른 앱에:   BASE_URL=http://app-nocache:8080 loadtest/run.sh <결과 이름>
+#   풀이 등록:   SCENES=create_hot loadtest/run.sh <결과 이름>
 set -euo pipefail
 cd "$(dirname "$0")"
 NAME="${1:?결과 이름이 필요합니다 (예: before)}"
@@ -23,4 +24,4 @@ docker run --rm --network "$NETWORK" -u "$(id -u):$(id -g)" --cpuset-cpus "${K6_
   -v "$PWD":/loadtest -w /loadtest \
   -e BASE_URL="${BASE_URL:-http://app:8080}" -e RESULT_NAME="$NAME" \
   -e VUS="${VUS:-20}" -e DURATION="${DURATION:-30s}" -e SCENES="${SCENES:-}" \
-  grafana/k6 run --quiet read.js
+  grafana/k6 run --quiet scenes.js

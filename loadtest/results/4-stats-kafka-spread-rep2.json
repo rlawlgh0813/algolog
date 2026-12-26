@@ -1,0 +1,17 @@
+{
+  "name": "4-stats-kafka-spread-rep2",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "create_spread",
+      "requests": 14860,
+      "rps": 495.3,
+      "failed_rate": 0,
+      "med_ms": 28.6,
+      "p95_ms": 69.7,
+      "p99_ms": 135.1,
+      "max_ms": 2875.3
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Author: Jiho Kim <rlawlgh0813@gmail.com>
+# 문제 통계를 풀이 저장 트랜잭션 안에서 바로 더하는 앱(app-sync)을 하나 더 띄운다.
+# 같은 이미지 · 같은 DB 에서 Kafka 로 보내는 앱(app)과 번갈아 재서, 측정하는 동안 PC 상태가 바뀌는 영향을 두 쪽이 똑같이 받게 한다.
+services:
+  app-sync:
+    image: algolog-app
+    container_name: algolog-app-sync
+    profiles: ["app"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      STATS_MODE: sync
+      MYSQL_URL: jdbc:mysql://mysql:3306/algolog?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      MYSQL_USERNAME: ${MYSQL_USER:-algolog}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-algolog}
+      JWT_SECRET: ${JWT_SECRET:-}
+      REDIS_HOST: redis
+      TZ: Asia/Seoul
+    cpuset: "${SYNC_CPU:-7}"
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s

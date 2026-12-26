@@ -1,0 +1,17 @@
+{
+  "name": "4-stats-kafka-hot-rep3",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "create_hot",
+      "requests": 19091,
+      "rps": 636.4,
+      "failed_rate": 0,
+      "med_ms": 27.4,
+      "p95_ms": 64.1,
+      "p99_ms": 88.9,
+      "max_ms": 196.9
+    }
+  ]
+}

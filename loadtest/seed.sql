@@ -42,6 +42,18 @@ JOIN users u ON u.email = CONCAT('seed', 1 + CRC32(CONCAT('a', n)) % 1000, '@loa
 JOIN problems p ON p.problem_number = CONCAT('L', 1 + CRC32(CONCAT('p', n)) % 2000)
                AND p.platform = ELT(1 + (1 + CRC32(CONCAT('p', n)) % 2000) % 3, 'BOJ', 'PROGRAMMERS', 'LEETCODE');
 
+-- 풀이를 SQL 로 바로 넣어 이벤트가 나가지 않았으므로, 문제별 통계를 여기서 채운다.
+INSERT INTO problem_stats
+    (problem_id, total_count, solved_count, need_retry_count, not_solved_count, review_needed_count)
+SELECT problem_id,
+       COUNT(*),
+       SUM(solving_status = 'SOLVED'),
+       SUM(solving_status = 'NEED_RETRY'),
+       SUM(solving_status = 'NOT_SOLVED'),
+       SUM(review_needed)
+FROM solution_records
+GROUP BY problem_id;
+
 SELECT 'users' AS tbl, COUNT(*) AS cnt, MIN(id) AS min_id, MAX(id) AS max_id FROM users
 UNION ALL SELECT 'problems', COUNT(*), MIN(id), MAX(id) FROM problems
 UNION ALL SELECT 'solution_records', COUNT(*), MIN(id), MAX(id) FROM solution_records;

@@ -4,6 +4,7 @@
 
 사용: loadtest/chart.py results/1-before.json results/2-after.json ../docs/images/loadtest-before-after.svg
       loadtest/chart.py <앞 결과> <뒤 결과> <그림> "캐시 끔" "캐시 켬"   (범례 이름을 바꿀 때)
+      loadtest/chart.py <앞 결과> <뒤 결과> <그림> "앞" "뒤" "풀이 62만 건"   (아래 설명의 데이터 크기를 바꿀 때)
       결과 자리에 a.json,b.json,c.json 처럼 여러 개를 주면 장면별 중앙값을 그린다.
 """
 import json
@@ -17,8 +18,12 @@ LABELS = {
     "problem_public": "문제별 공개 풀이",
     "my_records": "내 풀이 목록",
     "public_deep_page": "공개 풀이 3,000번째 쪽",
+    "create_hot": "풀이 등록 (문제 5개에 몰림)",
+    "create_spread": "풀이 등록 (문제 2,000개에 고르게)",
 }
 BEFORE, AFTER, INK, MUTED, GRID = "#86b6f0", "#1c5fb0", "#191919", "#666666", "#e3e3e3"
+# 값 글자가 눈금선 위에 놓여도 읽히게 하는 흰 테두리
+HALO = 'stroke="#ffffff" stroke-width="4" paint-order="stroke"'
 FONT = "font-family=\"'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif\""
 
 
@@ -55,10 +60,10 @@ def panel(rows, key, unit, title, x0, width, top):
         left_value, right_value = (after, before) if xa < xb else (before, after)
         # 차이가 5% 안이면 같은 값으로 보고 한 번만 적는다 (반복 측정의 흔들림보다 작다)
         if abs(before[key] - after[key]) <= 0.05 * max(before[key], after[key]):
-            out.append(f'<text x="{right + 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" {FONT}>{fmt(after[key], unit)} 그대로</text>')
+            out.append(f'<text x="{right + 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" {HALO} {FONT}>{fmt(after[key], unit)} 그대로</text>')
             continue
-        out.append(f'<text x="{left - 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" text-anchor="end" {FONT}>{fmt(left_value[key], unit)}</text>')
-        out.append(f'<text x="{right + 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" {FONT}>{fmt(right_value[key], unit)}</text>')
+        out.append(f'<text x="{left - 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" {HALO} text-anchor="end" {FONT}>{fmt(left_value[key], unit)}</text>')
+        out.append(f'<text x="{right + 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" {HALO} {FONT}>{fmt(right_value[key], unit)}</text>')
     return out
 
 
@@ -76,7 +81,7 @@ def load(paths):
     return rows, runs[0], max(len(group) for group in by_scene.values())
 
 
-def main(before_path, after_path, out_path, before_label="고치기 전", after_label="고친 뒤"):
+def main(before_path, after_path, out_path, before_label="고치기 전", after_label="고친 뒤", data_note="풀이 10만 건"):
     before, _, _ = load(before_path)
     after, meta, repeats = load(after_path)
     note = f" · {repeats}번 잰 중앙값" if repeats > 1 else ""
@@ -100,10 +105,10 @@ def main(before_path, after_path, out_path, before_label="고치기 전", after_
     legend_y = height - 22
     svg.append(f'<circle cx="30" cy="{legend_y - 4}" r="6" fill="{BEFORE}"/><text x="42" y="{legend_y}" font-size="12" fill="{INK}" {FONT}>{before_label}</text>')
     svg.append(f'<circle cx="112" cy="{legend_y - 4}" r="6" fill="{AFTER}"/><text x="124" y="{legend_y}" font-size="12" fill="{INK}" {FONT}>{after_label}</text>')
-    svg.append(f'<text x="{width - 24}" y="{legend_y}" font-size="11" fill="{MUTED}" text-anchor="end" {FONT}>풀이 10만 건 · 동시 사용자 {meta["vus"]}명 · 장면마다 {meta["duration_s"]}초 · 앱과 MySQL 각각 CPU 1개 · 메모리 1 GB{note} · 눈금은 10배 간격</text>')
+    svg.append(f'<text x="{width - 24}" y="{legend_y}" font-size="11" fill="{MUTED}" text-anchor="end" {FONT}>{data_note} · 동시 사용자 {meta["vus"]}명 · 장면마다 {meta["duration_s"]}초 · 앱과 MySQL 각각 CPU 1개 · 메모리 1 GB{note} · 눈금은 10배 간격</text>')
     svg.append("</svg>")
     open(out_path, "w").write("\n".join(svg) + "\n")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:7])

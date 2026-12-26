@@ -1,0 +1,17 @@
+{
+  "name": "4-stats-sync-spread-rep3",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "create_spread",
+      "requests": 16946,
+      "rps": 564.9,
+      "failed_rate": 0,
+      "med_ms": 25.2,
+      "p95_ms": 55.7,
+      "p99_ms": 138.7,
+      "max_ms": 2807.3
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // Author: Jiho Kim <rlawlgh0813@gmail.com>
-// 읽기 목록 API 부하 시험. 장면을 하나씩 차례로 돌려 서로 영향을 주지 않게 한다.
+// 목록 읽기와 풀이 등록 부하 시험. 장면을 하나씩 차례로 돌려 서로 영향을 주지 않게 한다.
 import http from 'k6/http';
 import { check } from 'k6';
 
@@ -66,6 +66,25 @@ export function problem_public() {
 // 풀이 5,000건을 가진 사용자의 내 풀이 목록
 export function my_records(data) {
   get('my_records', `/api/me/solution-records?${LATEST}`, { Authorization: `Bearer ${data.token}` });
+}
+
+// 풀이 등록. 비공개로 넣어 공개 목록과 그 총 건수는 바뀌지 않는다. 제목으로 구분해 측정 뒤에 지운다.
+function createRecord(name, problemCount, data) {
+  const problemId = 1 + Math.floor(Math.random() * problemCount);
+  const res = http.post(`${BASE_URL}/api/solution-records`,
+    JSON.stringify({ problemId, title: 'loadtest-write', solvingStatus: 'SOLVED', reviewNeeded: false, visibility: 'PRIVATE' }),
+    { headers: { Authorization: `Bearer ${data.token}`, 'Content-Type': 'application/json' }, tags: { name } });
+  check(res, { 'status 201': (r) => r.status === 201 });
+}
+
+// 풀이 등록이 문제 5개에 몰릴 때
+export function create_hot(data) {
+  createRecord('create_hot', 5, data);
+}
+
+// 풀이 등록이 문제 2,000개에 고르게 퍼질 때
+export function create_spread(data) {
+  createRecord('create_spread', PROBLEM_COUNT, data);
 }
 
 // 공개 풀이의 깊은 쪽 (앞의 60,000건을 건너뛴다)

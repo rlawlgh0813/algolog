@@ -1,0 +1,17 @@
+{
+  "name": "4-stats-sync-hot-rep3",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "create_hot",
+      "requests": 16388,
+      "rps": 546.3,
+      "failed_rate": 0,
+      "med_ms": 27.1,
+      "p95_ms": 54.4,
+      "p99_ms": 95.9,
+      "max_ms": 3908.7
+    }
+  ]
+}
