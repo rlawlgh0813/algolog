@@ -71,7 +71,7 @@
   <rect class="box" x="752" y="248" width="204" height="84" rx="6"/>
   <text class="name" x="854" y="278" text-anchor="middle">빌드 · 실행</text>
   <text class="tech" x="854" y="300" text-anchor="middle">[docker compose up --wait]</text>
-  <text class="tech" x="854" y="318" text-anchor="middle">[MySQL · Redis → 앱 :8080]</text>
+  <text class="tech" x="854" y="318" text-anchor="middle">[MySQL · Redis · Kafka → 앱]</text>
 
   <path class="req" d="M248 290H278" marker-end="url(#f-req)"/>
   <path class="req" d="M484 290H514" marker-end="url(#f-req)"/>
