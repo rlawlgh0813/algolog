@@ -16,6 +16,20 @@ spring:
   flyway:
     locations: classpath:db/migration/mysql
 
+  cache:
+    type: redis
+    redis:
+      # 총 건수가 실제와 달라질 수 있는 최대 시간
+      time-to-live: ${CACHE_TTL:10s}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # 평소 응답은 1 ms 아래다. 이보다 늦으면 기다리지 않고 DB 에서 센다.
+      timeout: 200ms
+      connect-timeout: 200ms
+
 logging:
   level:
     org.hibernate.SQL: info

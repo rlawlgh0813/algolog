@@ -17,6 +17,10 @@ spring:
   flyway:
     locations: classpath:db/migration/h2
 
+  # 로컬과 시험에서는 Redis 없이 실행한다. 총 건수를 매번 DB 에서 센다.
+  cache:
+    type: none
+
 logging:
   level:
     org.hibernate.SQL: debug

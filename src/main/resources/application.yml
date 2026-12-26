@@ -11,6 +11,11 @@ spring:
         format_sql: true
     open-in-view: false
 
+  data:
+    redis:
+      repositories:
+        enabled: false
+
 management:
   endpoints:
     web:
@@ -19,6 +24,10 @@ management:
   endpoint:
     health:
       show-details: never
+  # 캐시가 없어도 앱은 동작하므로 Redis 상태는 앱의 상태 검사에 넣지 않는다.
+  health:
+    redis:
+      enabled: false
 
 algolog:
   jwt:

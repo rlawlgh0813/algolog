@@ -19,7 +19,9 @@ import com.algolog.repository.problem.ProblemRepository;
 import com.algolog.repository.solutionrecord.SolutionRecordRepository;
 import com.algolog.repository.solutionrecord.SolutionRecordSpecs;
 import com.algolog.repository.user.UserRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,7 @@ public class SolutionRecordService {
     private final ProblemRepository problemRepository;
     private final UserRepository userRepository;
     private final CounterExampleRepository counterExampleRepository;
+    private final PublicRecordCounter publicRecordCounter;
 
     @Transactional
     public SolutionRecordResponse create(Long authorId, SolutionRecordCreateRequest request) {
@@ -78,11 +81,18 @@ public class SolutionRecordService {
         Boolean reviewNeeded,
         Pageable pageable
     ) {
-        return PageResponse.from(solutionRecordRepository.findAll(
+        String platformFilter = normalize(platform);
+        String difficultyFilter = normalize(difficulty);
+
+        // 목록은 요청마다 DB 에서 읽고, 총 건수만 캐시에서 읽는다.
+        List<SolutionRecord> content = solutionRecordRepository.findPageWithoutCount(
             SolutionRecordSpecs.matching(
-                null, Visibility.PUBLIC, null, normalize(platform), normalize(difficulty), solvingStatus, reviewNeeded),
+                null, Visibility.PUBLIC, null, platformFilter, difficultyFilter, solvingStatus, reviewNeeded),
             pageable
-        ).map(MySolutionRecordResponse::from));
+        );
+        long total = publicRecordCounter.count(platformFilter, difficultyFilter, solvingStatus, reviewNeeded);
+
+        return PageResponse.from(new PageImpl<>(content, pageable, total).map(MySolutionRecordResponse::from));
     }
 
     @Transactional(readOnly = true)
