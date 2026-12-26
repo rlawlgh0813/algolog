@@ -1,0 +1,47 @@
+{
+  "name": "3-cache-on-rep3",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "public_latest",
+      "requests": 14700,
+      "rps": 490,
+      "failed_rate": 0,
+      "med_ms": 35.3,
+      "p95_ms": 75.5,
+      "p99_ms": 100.9,
+      "max_ms": 286
+    },
+    {
+      "scene": "public_filtered",
+      "requests": 14553,
+      "rps": 485.1,
+      "failed_rate": 0,
+      "med_ms": 36.9,
+      "p95_ms": 73.1,
+      "p99_ms": 93.7,
+      "max_ms": 233.4
+    },
+    {
+      "scene": "problem_public",
+      "requests": 14081,
+      "rps": 469.4,
+      "failed_rate": 0,
+      "med_ms": 38.3,
+      "p95_ms": 77.9,
+      "p99_ms": 98,
+      "max_ms": 188.7
+    },
+    {
+      "scene": "my_records",
+      "requests": 13456,
+      "rps": 448.5,
+      "failed_rate": 0,
+      "med_ms": 40.4,
+      "p95_ms": 80.3,
+      "p99_ms": 97.6,
+      "max_ms": 209.2
+    }
+  ]
+}

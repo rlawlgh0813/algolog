@@ -3,9 +3,12 @@
 """부하 시험 결과 두 개를 전후 비교 그림(SVG)으로 만든다.
 
 사용: loadtest/chart.py results/1-before.json results/2-after.json ../docs/images/loadtest-before-after.svg
+      loadtest/chart.py <앞 결과> <뒤 결과> <그림> "캐시 끔" "캐시 켬"   (범례 이름을 바꿀 때)
+      결과 자리에 a.json,b.json,c.json 처럼 여러 개를 주면 장면별 중앙값을 그린다.
 """
 import json
 import math
+import statistics
 import sys
 
 LABELS = {
@@ -22,7 +25,7 @@ FONT = "font-family=\"'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-
 def fmt(value, unit):
     if unit == "ms":
         return f"{value / 1000:.3g}초" if value >= 1000 else f"{value:.0f} ms"
-    return f"{value:,.3g}건/초"
+    return f"{value:,.0f}건/초" if value >= 1000 else f"{value:.3g}건/초"
 
 
 def panel(rows, key, unit, title, x0, width, top):
@@ -50,7 +53,8 @@ def panel(rows, key, unit, title, x0, width, top):
         # 값 글자는 점의 바깥쪽에 둔다
         left, right = (xa, xb) if xa < xb else (xb, xa)
         left_value, right_value = (after, before) if xa < xb else (before, after)
-        if fmt(before[key], unit) == fmt(after[key], unit):
+        # 차이가 5% 안이면 같은 값으로 보고 한 번만 적는다 (반복 측정의 흔들림보다 작다)
+        if abs(before[key] - after[key]) <= 0.05 * max(before[key], after[key]):
             out.append(f'<text x="{right + 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" {FONT}>{fmt(after[key], unit)} 그대로</text>')
             continue
         out.append(f'<text x="{left - 11:.1f}" y="{y + 4}" font-size="12" fill="{INK}" text-anchor="end" {FONT}>{fmt(left_value[key], unit)}</text>')
@@ -58,10 +62,24 @@ def panel(rows, key, unit, title, x0, width, top):
     return out
 
 
-def main(before_path, after_path, out_path):
-    before = {r["scene"]: r for r in json.load(open(before_path))["rows"]}
-    meta = json.load(open(after_path))
-    after = {r["scene"]: r for r in meta["rows"]}
+def load(paths):
+    """결과 파일 여러 개를 장면별로 모아, 값마다 중앙값을 낸다. 하나만 주면 그 값 그대로다."""
+    runs = [json.load(open(path)) for path in paths.split(",")]
+    by_scene = {}
+    for run in runs:
+        for row in run["rows"]:
+            by_scene.setdefault(row["scene"], []).append(row)
+    rows = {
+        scene: {key: statistics.median(r[key] for r in group) for key in ("rps", "p95_ms", "failed_rate")}
+        for scene, group in by_scene.items()
+    }
+    return rows, runs[0], max(len(group) for group in by_scene.values())
+
+
+def main(before_path, after_path, out_path, before_label="고치기 전", after_label="고친 뒤"):
+    before, _, _ = load(before_path)
+    after, meta, repeats = load(after_path)
+    note = f" · {repeats}번 잰 중앙값" if repeats > 1 else ""
     scenes = [s for s in LABELS if s in before and s in after]
     rows = [(before[s], after[s]) for s in scenes]
 
@@ -76,16 +94,16 @@ def main(before_path, after_path, out_path):
         svg.append(f'<text x="24" y="{y + 4}" font-size="13" fill="{INK}" {FONT}>{LABELS[scene]}</text>')
         failed = before[scene]["failed_rate"]
         if failed > 0:
-            svg.append(f'<text x="24" y="{y + 20}" font-size="11" fill="{MUTED}" {FONT}>고치기 전 실패 {failed * 100:.3g}%</text>')
+            svg.append(f'<text x="24" y="{y + 20}" font-size="11" fill="{MUTED}" {FONT}>{before_label} 실패 {failed * 100:.3g}%</text>')
     svg += panel(rows, "p95_ms", "ms", "응답 시간 p95 (왼쪽일수록 빠름)", 290, 280, top)
     svg += panel(rows, "rps", "rps", "처리량 (오른쪽일수록 많음)", 720, 250, top)
     legend_y = height - 22
-    svg.append(f'<circle cx="30" cy="{legend_y - 4}" r="6" fill="{BEFORE}"/><text x="42" y="{legend_y}" font-size="12" fill="{INK}" {FONT}>고치기 전</text>')
-    svg.append(f'<circle cx="112" cy="{legend_y - 4}" r="6" fill="{AFTER}"/><text x="124" y="{legend_y}" font-size="12" fill="{INK}" {FONT}>고친 뒤</text>')
-    svg.append(f'<text x="{width - 24}" y="{legend_y}" font-size="11" fill="{MUTED}" text-anchor="end" {FONT}>풀이 10만 건 · 동시 사용자 {meta["vus"]}명 · 장면마다 {meta["duration_s"]}초 · 앱과 MySQL 각각 CPU 1개 · 메모리 1 GB · 눈금은 10배 간격</text>')
+    svg.append(f'<circle cx="30" cy="{legend_y - 4}" r="6" fill="{BEFORE}"/><text x="42" y="{legend_y}" font-size="12" fill="{INK}" {FONT}>{before_label}</text>')
+    svg.append(f'<circle cx="112" cy="{legend_y - 4}" r="6" fill="{AFTER}"/><text x="124" y="{legend_y}" font-size="12" fill="{INK}" {FONT}>{after_label}</text>')
+    svg.append(f'<text x="{width - 24}" y="{legend_y}" font-size="11" fill="{MUTED}" text-anchor="end" {FONT}>풀이 10만 건 · 동시 사용자 {meta["vus"]}명 · 장면마다 {meta["duration_s"]}초 · 앱과 MySQL 각각 CPU 1개 · 메모리 1 GB{note} · 눈금은 10배 간격</text>')
     svg.append("</svg>")
     open(out_path, "w").write("\n".join(svg) + "\n")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:6])

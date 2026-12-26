@@ -9,7 +9,8 @@ const DURATION_S = parseInt(__ENV.DURATION || '30s', 10);
 const GAP_S = 5;
 const PROBLEM_COUNT = 2000;
 
-const SCENES = ['public_latest', 'public_filtered', 'problem_public', 'my_records', 'public_deep_page'];
+// SCENES 환경변수로 일부 장면만 돌릴 수 있다 (예: SCENES=public_latest,public_filtered)
+const SCENES = (__ENV.SCENES || 'public_latest,public_filtered,problem_public,my_records,public_deep_page').split(',');
 
 export const options = {
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],

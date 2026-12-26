@@ -1,0 +1,17 @@
+{
+  "name": "3-cache-on-deep",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "public_deep_page",
+      "requests": 100,
+      "rps": 3.3,
+      "failed_rate": 0,
+      "med_ms": 6440.5,
+      "p95_ms": 10159.6,
+      "p99_ms": 13314,
+      "max_ms": 16525.1
+    }
+  ]
+}

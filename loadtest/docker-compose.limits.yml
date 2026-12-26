@@ -1,9 +1,15 @@
 # Author: Jiho Kim <rlawlgh0813@gmail.com>
-# 부하 시험 조건 고정: 앱과 MySQL 에 각각 CPU 1개 · 메모리 1 GB 만 준다 (작은 서버 한 대 수준)
+# 부하 시험 조건 고정: 앱 · MySQL · Redis 를 각각 CPU 코어 하나에 묶고 메모리를 제한한다 (작은 서버 한 대 수준).
+# 시간 제한(cpus: 1.0)이 아니라 코어 고정(cpuset)을 쓴다. 성능 코어와 효율 코어가 섞인 CPU 에서는
+# 어느 코어에서 도느냐에 따라 같은 CPU 시간에 하는 일이 두 배까지 달라지기 때문이다.
+# 기본 번호 4~7 은 측정한 PC(성능 코어 0~3, 효율 코어 4~11)의 효율 코어다. 다른 PC 에서는 같은 종류의 코어 번호로 바꾼다.
 services:
   app:
-    cpus: 1.0
+    cpuset: "${APP_CPU:-4}"
     mem_limit: 1g
   mysql:
-    cpus: 1.0
+    cpuset: "${MYSQL_CPU:-5}"
     mem_limit: 1g
+  redis:
+    cpuset: "${REDIS_CPU:-6}"
+    mem_limit: 128m

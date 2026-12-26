@@ -1,0 +1,27 @@
+# Author: Jiho Kim <rlawlgh0813@gmail.com>
+# 캐시를 끈 앱을 하나 더 띄운다. 같은 이미지 · 같은 DB 에서 캐시 켬(app)과 끔(app-nocache)을 번갈아 재서
+# 측정하는 동안 PC 상태(온도, 다른 프로그램)가 바뀌는 영향을 두 쪽이 똑같이 받게 한다.
+services:
+  app-nocache:
+    image: algolog-app
+    container_name: algolog-app-nocache
+    profiles: ["app"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      SPRING_CACHE_TYPE: none
+      MYSQL_URL: jdbc:mysql://mysql:3306/algolog?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      MYSQL_USERNAME: ${MYSQL_USER:-algolog}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-algolog}
+      JWT_SECRET: ${JWT_SECRET:-}
+      TZ: Asia/Seoul
+    cpuset: "${NOCACHE_CPU:-7}"
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
