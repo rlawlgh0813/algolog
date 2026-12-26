@@ -1,0 +1,57 @@
+{
+  "name": "1-before",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "public_latest",
+      "requests": 16,
+      "rps": 0.5,
+      "failed_rate": 0.375,
+      "med_ms": 30132,
+      "p95_ms": 33918,
+      "p99_ms": 33920.4,
+      "max_ms": 33921
+    },
+    {
+      "scene": "public_filtered",
+      "requests": 10,
+      "rps": 0.3,
+      "failed_rate": 0.9,
+      "med_ms": 30081.7,
+      "p95_ms": 30087.5,
+      "p99_ms": 30087.6,
+      "max_ms": 30087.6
+    },
+    {
+      "scene": "problem_public",
+      "requests": 963,
+      "rps": 32.1,
+      "failed_rate": 0,
+      "med_ms": 338.2,
+      "p95_ms": 754.7,
+      "p99_ms": 12537.3,
+      "max_ms": 13374.7
+    },
+    {
+      "scene": "my_records",
+      "requests": 302,
+      "rps": 10.1,
+      "failed_rate": 0,
+      "med_ms": 2099.8,
+      "p95_ms": 2702.2,
+      "p99_ms": 2997.6,
+      "max_ms": 4109
+    },
+    {
+      "scene": "public_deep_page",
+      "requests": 10,
+      "rps": 0.3,
+      "failed_rate": 1,
+      "med_ms": 30030.2,
+      "p95_ms": 30057.1,
+      "p99_ms": 30072.7,
+      "max_ms": 30076.6
+    }
+  ]
+}

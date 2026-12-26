@@ -1,0 +1,9 @@
+# Author: Jiho Kim <rlawlgh0813@gmail.com>
+# 부하 시험 조건 고정: 앱과 MySQL 에 각각 CPU 1개 · 메모리 1 GB 만 준다 (작은 서버 한 대 수준)
+services:
+  app:
+    cpus: 1.0
+    mem_limit: 1g
+  mysql:
+    cpus: 1.0
+    mem_limit: 1g
