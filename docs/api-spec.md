@@ -238,6 +238,37 @@ Response:
 
 - `PROBLEM_NOT_FOUND`
 
+### 3.4 문제 통계 조회
+
+```http
+GET /api/problems/{problemId}/stats
+```
+
+인증: 불필요
+
+정책:
+
+- 그 문제에 등록된 풀이 기록을 해결 상태별로 센 값입니다. 공개 · 비공개 풀이를 모두 세고, 개별 풀이 내용은 담지 않습니다.
+- 풀이 기록이 등록 · 수정 · 삭제된 뒤 통계에 반영되기까지 짧은 지연이 있습니다 (`mysql` 프로필에서는 Kafka 를 거쳐 반영).
+- 풀이 기록이 없는 문제는 모든 값이 0 입니다.
+
+Response:
+
+```json
+{
+  "problemId": 1,
+  "totalCount": 12,
+  "solvedCount": 8,
+  "needRetryCount": 3,
+  "notSolvedCount": 1,
+  "reviewNeededCount": 4
+}
+```
+
+예외:
+
+- `PROBLEM_NOT_FOUND`
+
 ## 4. 풀이 기록 API
 
 ### 4.1 풀이 기록 작성

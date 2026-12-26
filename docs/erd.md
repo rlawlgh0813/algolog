@@ -171,6 +171,16 @@ public enum Visibility {
 - 반례 작성 권한은 해당 SolutionRecord의 작성자에게만 부여합니다.
 - 반례 조회 권한은 SolutionRecord 조회 권한을 그대로 따릅니다.
 
+### 3.5 ProblemStats 와 이벤트 처리용 표
+
+문제별 풀이 통계와, 그 통계를 풀이 저장과 따로 반영하는 데 쓰는 표입니다. Flyway `V3__add_problem_stats.sql` 이 만듭니다.
+
+| 표 | 주요 칸 | 쓰임 |
+| --- | --- | --- |
+| `problem_stats` | `problem_id`(PK · FK), `total_count`, `solved_count`, `need_retry_count`, `not_solved_count`, `review_needed_count` | 문제별 풀이 수. 풀이가 바뀔 때마다 바뀐 만큼만 더하고 뺌 |
+| `outbox_events` | `id`(PK), `message_key`, `payload`, `created_at` | Kafka 로 보낼 이벤트. 풀이 저장과 같은 트랜잭션으로 넣고, Kafka 가 받았다고 답하면 지움 |
+| `processed_events` | `event_id`(PK), `processed_at` | 이미 통계에 반영한 이벤트 번호. 같은 이벤트가 다시 와도 한 번만 반영하게 함 |
+
 ## 4. 연관관계 정리
 
 | 관계 | 설명 | JPA 관점 |

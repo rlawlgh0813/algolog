@@ -1,6 +1,6 @@
 # Deploy
 
-Azure 가상 머신 한 대에 Docker Compose 로 앱, MySQL, Redis 를 올리는 절차입니다.
+Azure 가상 머신 한 대에 Docker Compose 로 앱, MySQL, Redis, Kafka 를 올리는 절차입니다.
 
 ![Azure VM 배포 순서](images/deploy-flow.svg)
 
@@ -10,10 +10,10 @@ Azure 가상 머신 한 대에 Docker Compose 로 앱, MySQL, Redis 를 올리�
 | --- | --- | --- |
 | 계정 | Azure for Students | 카드 등록 없이 학교 메일로 가입. 크레딧 $100 · 12개월이고 다 쓰면 요금 대신 구독이 멈춤 |
 | 리전 | Korea Central | 사용자와 가까운 곳. 학생 구독에서 고를 수 없으면 목록에 있는 가까운 리전 |
-| 서버 | Standard_B1ms (vCPU 1 · 메모리 2 GiB) | 부하 시험 뒤 대기 상태에서 앱 420 MiB + MySQL 593 MiB + Redis 6 MiB 를 써서 1 GiB 서버로는 모자람 |
+| 서버 | Standard_B1ms (vCPU 1 · 메모리 2 GiB) | 대기 상태에서 앱 530 MiB + MySQL 482 MiB + Kafka 393 MiB + Redis 17 MiB = 1.39 GiB 를 써서 1 GiB 서버로는 모자람 (노트북에서 잰 값) |
 | 운영체제 | Ubuntu Server 24.04 LTS | Docker 와 Compose 를 apt 저장소에서 바로 설치 |
 | 디스크 | Standard SSD 30 GiB (이미지 기본 크기) | 기본으로 골라지는 Premium SSD 보다 한 달 $2.9 쌈 |
-| 열린 포트 | 22 (내 IP 만) · 8080 (모두) | MySQL 3306 과 Redis 6379 는 서버 안에서만 열림 |
+| 열린 포트 | 22 (내 IP 만) · 8080 (모두) | MySQL 3306, Redis 6379, Kafka 9092 는 서버 안에서만 열림 |
 | 주소 | 고정 공인 IP | 서버를 껐다 켜도 같은 주소 |
 
 ## 크레딧이 가는 기간
@@ -25,7 +25,7 @@ Azure 공개 가격표(Korea Central, 2026-12-26)로 계산한 값입니다. 한
 | B1ms | 2 GiB | $19.0 | $3.65 | $2.40 | 약 $25 | 약 4.0개월 |
 | B2s | 4 GiB | $38.0 | $3.65 | $2.40 | 약 $44 | 약 2.3개월 |
 
-B1ms 로 시작합니다. Kafka 와 관측 도구를 더한 뒤 메모리를 다시 재서 모자라면 포털의 Size 에서 B2s 로 바꿉니다.
+B1ms 로 시작합니다. Kafka 까지 올린 대기 상태가 1.39 GiB 라 남는 메모리는 0.6 GiB 쯤이고, 스왑 2 GB 를 둡니다. 관측 도구를 더한 뒤 다시 재서 모자라면 포털의 Size 에서 B2s 로 바꿉니다.
 
 ## 포털에서 한 번 하는 일
 
@@ -67,7 +67,7 @@ Region 에서 Korea Central 을 고를 수 없거나 `RequestDisallowedByAzure` 
 1. 스왑 2 GB 를 만듭니다. 메모리 2 GiB 에서 Gradle 빌드가 메모리 부족으로 죽지 않게 하려는 것입니다.
 2. Docker, Compose, git 을 설치합니다.
 3. 저장소를 `/opt/algolog` 에 받습니다.
-4. [deploy/up.sh](../deploy/up.sh) 가 `.env` 를 만들고(권한 600) 이미지를 빌드해 MySQL, Redis, 앱을 올립니다.
+4. [deploy/up.sh](../deploy/up.sh) 가 `.env` 를 만들고(권한 600) 이미지를 빌드해 MySQL, Redis, Kafka, 앱을 올립니다.
 5. 로그인 계정이 sudo 없이 docker 와 저장소를 쓰게 합니다.
 
 비밀값(`JWT_SECRET`, MySQL 비밀번호)은 서버에서 `openssl rand` 로 만듭니다. 저장소와 이미지에는 들어가지 않습니다. Custom data 에도 비밀값을 넣지 않습니다.

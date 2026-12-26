@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="t d">
+  <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
+  <title id="t">풀이 등록 뒤 문제 통계가 반영되는 경로 (Kafka 로 떼어 내기 전후)</title>
+  <desc id="d">떼어 내기 전에는 풀이 등록 API 가 풀이 저장과 통계 더하기를 한 트랜잭션으로 MySQL 에 보낸다. 떼어 낸 뒤에는 API 가 풀이와 보낼 이벤트만 한 트랜잭션으로 저장하고, 릴레이가 안 보낸 이벤트를 읽어 Kafka 로 보내며, 통계 소비자가 이벤트를 받아 처리 표시와 통계 더하기를 한 트랜잭션으로 MySQL 에 쓴다.</desc>
+  <style>
+    text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
+    .name { font-size: 17px; font-weight: 700; }
+    .tech { font-size: 13px; fill: #5e5e5e; }
+    .box { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; }
+    .zone { fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 2 5; }
+    .req { fill: none; stroke: #1f6fd0; stroke-width: 2; }
+    .evt { fill: none; stroke: #1e8e4e; stroke-width: 2; }
+    .lreq { font-size: 13px; fill: #1f6fd0; }
+    .levt { font-size: 13px; fill: #1e8e4e; }
+    .leg { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="s-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fd0"/></marker>
+    <marker id="s-evt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1e8e4e"/></marker>
+  </defs>
+  <rect width="960" height="580" fill="#ffffff"/>
+
+  <rect class="zone" x="24" y="20" width="912" height="150" rx="10"/>
+  <text class="tech" x="40" y="42">떼어 내기 전 [풀이 저장과 통계 더하기가 한 트랜잭션]</text>
+
+  <rect class="box" x="40" y="62" width="210" height="84" rx="6"/>
+  <text class="name" x="145" y="98" text-anchor="middle">풀이 등록 API</text>
+  <text class="tech" x="145" y="120" text-anchor="middle">[SolutionRecordService]</text>
+
+  <rect class="box" x="710" y="62" width="210" height="84" rx="6"/>
+  <text class="name" x="815" y="98" text-anchor="middle">MySQL</text>
+  <text class="tech" x="815" y="120" text-anchor="middle">[풀이 · 문제 통계]</text>
+
+  <path class="req" d="M250 86H708" marker-end="url(#s-req)"/>
+  <text class="lreq" x="479" y="78" text-anchor="middle">풀이 저장</text>
+  <path class="req" d="M250 122H708" marker-end="url(#s-req)"/>
+  <text class="lreq" x="479" y="140" text-anchor="middle">통계 더하기 [그 문제의 통계 한 줄을 잠금]</text>
+
+  <rect class="zone" x="24" y="196" width="912" height="318" rx="10"/>
+  <text class="tech" x="40" y="218">떼어 낸 뒤 [통계는 Kafka 를 거쳐 따로 더함]</text>
+
+  <rect class="box" x="40" y="252" width="210" height="84" rx="6"/>
+  <text class="name" x="145" y="288" text-anchor="middle">풀이 등록 API</text>
+  <text class="tech" x="145" y="310" text-anchor="middle">[SolutionRecordService]</text>
+
+  <rect class="box" x="375" y="252" width="210" height="84" rx="6"/>
+  <text class="name" x="480" y="280" text-anchor="middle">MySQL</text>
+  <text class="tech" x="480" y="301" text-anchor="middle">[풀이 · 보낼 이벤트]</text>
+  <text class="tech" x="480" y="319" text-anchor="middle">[문제 통계 · 처리한 이벤트]</text>
+
+  <rect class="box" x="710" y="252" width="210" height="84" rx="6"/>
+  <text class="name" x="815" y="288" text-anchor="middle">통계 소비자</text>
+  <text class="tech" x="815" y="310" text-anchor="middle">[ProblemStatsConsumer]</text>
+
+  <rect class="box" x="375" y="412" width="210" height="76" rx="6"/>
+  <text class="name" x="480" y="444" text-anchor="middle">릴레이</text>
+  <text class="tech" x="480" y="466" text-anchor="middle">[OutboxRelay · 200 ms 마다]</text>
+
+  <rect class="box" x="710" y="412" width="210" height="76" rx="6"/>
+  <text class="name" x="815" y="444" text-anchor="middle">Kafka</text>
+  <text class="tech" x="815" y="466" text-anchor="middle">[파티션 3 · 키 = 문제 번호]</text>
+
+  <path class="req" d="M250 294H373" marker-end="url(#s-req)"/>
+  <text class="lreq" x="312" y="268" text-anchor="middle">풀이 + 보낼 이벤트</text>
+  <text class="lreq" x="312" y="285" text-anchor="middle">저장</text>
+  <text class="lreq" x="312" y="314" text-anchor="middle">[한 트랜잭션]</text>
+
+  <path class="req" d="M480 412V338" marker-end="url(#s-req)"/>
+  <text class="lreq" x="468" y="370" text-anchor="end">안 보낸 이벤트 읽기</text>
+  <text class="lreq" x="468" y="388" text-anchor="end">Kafka 가 받았다고 답한 것만 삭제</text>
+
+  <path class="evt" d="M585 450H708" marker-end="url(#s-evt)"/>
+  <text class="levt" x="647" y="442" text-anchor="middle">이벤트 전송</text>
+  <text class="levt" x="647" y="468" text-anchor="middle">[acks=all]</text>
+
+  <path class="evt" d="M815 412V338" marker-end="url(#s-evt)"/>
+  <text class="levt" x="803" y="370" text-anchor="end">이벤트 전달</text>
+  <text class="levt" x="803" y="388" text-anchor="end">(같은 것이 또 올 수 있음)</text>
+
+  <path class="req" d="M710 294H587" marker-end="url(#s-req)"/>
+  <text class="lreq" x="648" y="268" text-anchor="middle">처리 표시 +</text>
+  <text class="lreq" x="648" y="285" text-anchor="middle">통계 더하기</text>
+  <text class="lreq" x="648" y="314" text-anchor="middle">[한 트랜잭션]</text>
+
+  <text class="tech" x="40" y="440">Kafka 가 멈추면 이벤트는 MySQL 에 남고,</text>
+  <text class="tech" x="40" y="460">다시 켜지면 릴레이가 이어서 보낸다.</text>
+
+  <path class="req" d="M44 546H84" marker-end="url(#s-req)"/>
+  <text class="leg" x="94" y="551">요청 · 명령 (DB 읽기와 쓰기)</text>
+  <path class="evt" d="M320 546H360" marker-end="url(#s-evt)"/>
+  <text class="leg" x="370" y="551">결과 · 이벤트</text>
+</svg>

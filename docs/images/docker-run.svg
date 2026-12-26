@@ -46,7 +46,7 @@
 
   <rect class="box" x="40" y="250" width="200" height="64" rx="6"/>
   <text class="name" x="140" y="277" text-anchor="middle">스모크 테스트</text>
-  <text class="tech" x="140" y="299" text-anchor="middle">[curl · 8단계 통과]</text>
+  <text class="tech" x="140" y="299" text-anchor="middle">[curl · 9단계 통과]</text>
 
   <rect class="box" x="340" y="250" width="240" height="64" rx="6"/>
   <text class="name" x="460" y="277" text-anchor="middle">algolog-app</text>

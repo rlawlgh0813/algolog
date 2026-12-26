@@ -123,10 +123,16 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
   - 공개 풀이 최신순 처리량 51.7 → 495건/초, p95 617 → 73 ms (캐시 켬 · 끔을 번갈아 세 번 잰 중앙값)
   - Redis 가 멈춰도 DB 에서 세어 응답
 
+- 문제 통계와 이벤트 처리
+  - 문제별 풀이 통계 API (`GET /api/problems/{problemId}/stats`): 전체 · 해결 · 다시 풀기 · 미해결 · 복습 필요
+  - 풀이가 바뀌면 같은 트랜잭션으로 이벤트를 DB 에 적고, 릴레이가 Kafka 로 보내고, 소비자가 통계에 더함
+  - 같은 메시지가 다시 와도 한 번만 반영: 토픽의 메시지 129,569건을 모두 다시 보내도 통계 그대로
+  - Kafka 를 멈춰도 풀이 등록은 201, 다시 켜면 7.0초 뒤 통계 반영. 통계 줄이 8초 잠겼을 때 등록 6.97초 → 7 ms
+  - 코어 하나에서 등록 처리량은 6~12% 줄어듦 (676 → 636건/초, [Performance](docs/performance.md#문제-통계-분리-kafka))
+
 ### Next
 
 - Azure VM 배포 (스크립트와 절차는 준비됨: [Deploy](docs/deploy.md))
-- Kafka 로 통계 계산 분리
 - Prometheus · Grafana 관측
 
 ## Architecture
@@ -144,6 +150,7 @@ erDiagram
     USERS ||--o{ SOLUTION_RECORDS : writes
     PROBLEMS ||--o{ SOLUTION_RECORDS : has
     SOLUTION_RECORDS ||--o{ COUNTER_EXAMPLES : contains
+    PROBLEMS ||--o| PROBLEM_STATS : summarizes
 
     USERS {
         bigint id PK
@@ -176,6 +183,15 @@ erDiagram
         varchar visibility
         datetime created_at
         datetime updated_at
+    }
+
+    PROBLEM_STATS {
+        bigint problem_id PK
+        bigint total_count
+        bigint solved_count
+        bigint need_retry_count
+        bigint not_solved_count
+        bigint review_needed_count
     }
 
     COUNTER_EXAMPLES {
@@ -216,6 +232,7 @@ erDiagram
 | Framework | `Spring Boot`, `Spring Web MVC` |
 | Persistence | `Spring Data JPA`, `H2`, `MySQL` |
 | Cache | `Redis`, `Spring Cache` |
+| Messaging | `Kafka`, `Spring Kafka` |
 | Security | `Spring Security`, `JWT` |
 | Validation | `Bean Validation` |
 | Build | `Gradle` |
@@ -279,13 +296,15 @@ H2 Console:
 
 Use the `mysql` profile when you want to run AlgoLog against MySQL.
 
-Start MySQL and Redis:
+Start MySQL, Redis and Kafka:
 
 ```bash
-docker compose up -d mysql redis
+docker compose up -d mysql redis kafka
 ```
 
 Redis 는 공개 목록의 총 건수 캐시에만 씁니다. Redis 가 없어도 애플리케이션은 동작하고, 총 건수를 매번 DB 에서 셉니다.
+
+Kafka 는 풀이 기록이 바뀐 뒤 문제 통계를 따로 반영하는 데 씁니다. Kafka 가 멈춰도 풀이 등록은 되고, 보내지 못한 이벤트는 DB 에 남았다가 Kafka 가 돌아오면 반영됩니다. Kafka 없이 실행하려면 `STATS_MODE=sync` 를 줍니다 (풀이 저장과 같은 트랜잭션에서 통계를 더함).
 
 Run the application with the MySQL profile:
 
@@ -318,7 +337,7 @@ docker compose down -v
 
 ## Run With Docker
 
-애플리케이션과 MySQL 을 컨테이너로 함께 실행합니다. Java 설치 없이 Docker 만 있으면 됩니다.
+애플리케이션, MySQL, Redis, Kafka 를 컨테이너로 함께 실행합니다. Java 설치 없이 Docker 만 있으면 됩니다.
 
 ```bash
 cp .env.example .env   # JWT_SECRET 에 32바이트 이상 임의 값을 넣습니다
@@ -347,6 +366,8 @@ MySQL profile environment variables:
 | `JWT_SECRET` | required | JWT signing secret |
 | `REDIS_HOST` | `localhost` | Redis host for the count cache |
 | `CACHE_TTL` | `10s` | How long a cached total count is kept |
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka address for problem statistics events |
+| `STATS_MODE` | `kafka` | `kafka`: update problem statistics through Kafka, `sync`: update them inside the record transaction |
 | `JWT_ACCESS_TOKEN_EXPIRATION_MILLIS` | `3600000` | Access token lifetime |
 | `JPA_DDL_AUTO` | `validate` | Hibernate schema validation mode |
 
