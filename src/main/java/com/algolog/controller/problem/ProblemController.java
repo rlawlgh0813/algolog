@@ -3,7 +3,9 @@ package com.algolog.controller.problem;
 import com.algolog.dto.common.PageResponse;
 import com.algolog.dto.problem.ProblemCreateRequest;
 import com.algolog.dto.problem.ProblemResponse;
+import com.algolog.dto.problem.ProblemStatsResponse;
 import com.algolog.service.problem.ProblemService;
+import com.algolog.service.problemstats.ProblemStatsService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProblemController {
 
     private final ProblemService problemService;
+    private final ProblemStatsService problemStatsService;
 
     @PostMapping
     public ResponseEntity<ProblemResponse> create(@Valid @RequestBody ProblemCreateRequest request) {
@@ -36,6 +39,11 @@ public class ProblemController {
     public ResponseEntity<ProblemResponse> getById(@PathVariable Long problemId) {
         ProblemResponse response = problemService.getById(problemId);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{problemId}/stats")
+    public ResponseEntity<ProblemStatsResponse> getStats(@PathVariable Long problemId) {
+        return ResponseEntity.ok(problemStatsService.get(problemId));
     }
 
     @GetMapping

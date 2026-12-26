@@ -2,6 +2,8 @@ package com.algolog.service.solutionrecord;
 
 import com.algolog.domain.problem.Problem;
 import com.algolog.domain.solutionrecord.SolutionRecord;
+import com.algolog.domain.solutionrecord.SolutionRecordChanged;
+import com.algolog.domain.solutionrecord.SolutionRecordChanged.Snapshot;
 import com.algolog.domain.solutionrecord.SolvingStatus;
 import com.algolog.domain.solutionrecord.Visibility;
 import com.algolog.domain.user.User;
@@ -19,6 +21,7 @@ import com.algolog.repository.problem.ProblemRepository;
 import com.algolog.repository.solutionrecord.SolutionRecordRepository;
 import com.algolog.repository.solutionrecord.SolutionRecordSpecs;
 import com.algolog.repository.user.UserRepository;
+import com.algolog.service.problemstats.SolutionRecordEventPublisher;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageImpl;
@@ -35,6 +38,7 @@ public class SolutionRecordService {
     private final UserRepository userRepository;
     private final CounterExampleRepository counterExampleRepository;
     private final PublicRecordCounter publicRecordCounter;
+    private final SolutionRecordEventPublisher eventPublisher;
 
     @Transactional
     public SolutionRecordResponse create(Long authorId, SolutionRecordCreateRequest request) {
@@ -53,7 +57,9 @@ public class SolutionRecordService {
             .visibility(request.visibility())
             .build();
 
-        return SolutionRecordResponse.from(solutionRecordRepository.save(solutionRecord));
+        SolutionRecord saved = solutionRecordRepository.save(solutionRecord);
+        eventPublisher.publish(SolutionRecordChanged.of(saved, null, Snapshot.of(saved)));
+        return SolutionRecordResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
@@ -125,6 +131,7 @@ public class SolutionRecordService {
     ) {
         SolutionRecord solutionRecord = getSolutionRecord(solutionRecordId);
         validateAuthor(currentUserId, solutionRecord);
+        Snapshot before = Snapshot.of(solutionRecord);
 
         solutionRecord.update(
             request.title(),
@@ -135,6 +142,10 @@ public class SolutionRecordService {
             request.visibility()
         );
 
+        Snapshot after = Snapshot.of(solutionRecord);
+        if (!after.equals(before)) {
+            eventPublisher.publish(SolutionRecordChanged.of(solutionRecord, before, after));
+        }
         return SolutionRecordUpdateResponse.from(solutionRecord);
     }
 
@@ -144,6 +155,7 @@ public class SolutionRecordService {
         validateAuthor(currentUserId, solutionRecord);
         counterExampleRepository.deleteAllBySolutionRecordId(solutionRecordId);
         solutionRecordRepository.delete(solutionRecord);
+        eventPublisher.publish(SolutionRecordChanged.of(solutionRecord, Snapshot.of(solutionRecord), null));
     }
 
     private User getUser(Long userId) {

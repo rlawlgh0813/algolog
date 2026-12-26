@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Author: Jiho Kim <rlawlgh0813@gmail.com>
-# 서버에서 앱, MySQL, Redis 를 올린다. 새 코드를 받은 뒤 다시 실행하면 새 이미지로 바꿔 올린다.
+# 서버에서 앱, MySQL, Redis, Kafka 를 올린다. 새 코드를 받은 뒤 다시 실행하면 새 이미지로 바꿔 올린다.
 #   처음:   deploy/up.sh
 #   갱신:   git pull && deploy/up.sh
 set -euo pipefail
