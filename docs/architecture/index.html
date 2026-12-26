@@ -285,7 +285,7 @@ const DATA = {
         'src/main/resources/db/migration/mysql/V2__add_list_indexes.sql', 'docker-compose.yml', 'docs/erd.md'] },
     { id: 'redis', layer: 'data', col: 3, stage: 3, name: 'Redis', sub: '총 건수 캐시',
       role: '공개 목록의 총 건수를 검색 조건별로 10초 보관. 멈춰도 API 는 DB 에서 세어 응답', tech: 'Redis 8 · Spring Cache',
-      numbers: ['값이 있던 비율 99.8% (읽기 88,137번 중 없던 것 180번)', '읽기 한 번 1.9 µs · 메모리 1.5 MB · 부하 중 CPU 2~3%',
+      numbers: ['값이 있던 비율 99.8% (읽기 88,317번 중 없던 것 180번)', '읽기 한 번 1.9 µs · 메모리 1.5 MB · 부하 중 CPU 2~3%',
         '멈췄을 때 요청 6개 모두 200 · 0.24초', '총 건수가 실제보다 늦는 시간 최대 10초 (잰 값 10.5초)'],
       files: ['src/main/java/com/algolog/service/solutionrecord/PublicRecordCounter.java',
         'src/main/java/com/algolog/global/config/CacheConfig.java',
