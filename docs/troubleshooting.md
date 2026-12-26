@@ -196,3 +196,47 @@ GET 엔드포인트는 Security 레벨에서 열어두고, Service 계층에서 
 ### 배운 점
 
 JPA cascade는 편리하지만 연관관계 방향과 객체 그래프를 넓힌다. 단방향 관계를 유지하는 설계에서는 삭제 순서를 Service 계층에서 명시하는 방식도 충분히 실용적이다.
+
+## 동시에 같은 이메일로 가입하면 500 이 나던 문제
+
+### 상황
+
+같은 이메일로 가입 요청 10개를 동시에 보내는 테스트에서 1건은 `201` 이었지만 나머지 9건이 `409` 가 아니라 `500` 으로 응답했다.
+
+### 원인
+
+`AuthService.signup` 은 `existsByEmail` 로 중복을 확인한 뒤 `save` 한다. 확인과 저장 사이에 다른 요청이 먼저 저장하면, 확인을 통과한 요청이 `users.email` 유니크 제약에 걸려 `DataIntegrityViolationException` 을 던진다. 이 예외를 처리하는 곳이 없어 공통 `Exception` 처리기가 `500` 으로 응답했다.
+
+### 해결
+
+`save` 를 `try` 로 감싸 `DataIntegrityViolationException` 을 `DUPLICATE_EMAIL`(409)로 바꿨다. 문제 등록(`ProblemService.create`)에는 이미 같은 처리가 있었고, 두 경로 모두 동시 요청 10개 테스트로 `201` 1건과 `409` 9건을 확인했다.
+
+### 선택 이유
+
+애플리케이션에서 먼저 확인하는 코드는 대부분의 중복을 친절한 메시지로 막지만 동시 요청은 막지 못한다. 마지막 방어선은 DB 유니크 제약이고, 애플리케이션은 그 위반을 올바른 상태 코드로 옮기기만 하면 된다. 가입 전체에 락을 거는 방식은 중복이 드문 경로에 비해 비용이 크다.
+
+### 배운 점
+
+"확인 후 저장"은 단일 요청 테스트로는 항상 통과한다. 유일성은 DB 제약으로 보장하고, 동시 요청 테스트로 실제 응답을 확인해야 한다.
+
+## 잘못된 요청이 모두 500 으로 응답하던 문제
+
+### 상황
+
+형식이 깨진 JSON, enum 에 없는 쿼리 값, 없는 주소, 지원하지 않는 HTTP 메서드 요청이 모두 `500 INTERNAL_SERVER_ERROR` 로 응답했다.
+
+### 원인
+
+`GlobalExceptionHandler` 에 `@ExceptionHandler(Exception.class)` 가 있어, Spring MVC 가 던지는 표준 예외(`HttpMessageNotReadableException`, `MethodArgumentTypeMismatchException`, `NoResourceFoundException`, `HttpRequestMethodNotSupportedException`)까지 모두 잡아 `500` 으로 바꾸고 있었다.
+
+### 해결
+
+`GlobalExceptionHandler` 가 `ResponseEntityExceptionHandler` 를 상속하게 하고 `handleExceptionInternal` 을 재정의해, 표준 예외가 가진 상태 코드(400, 404, 405 등)를 유지한 채 프로젝트 공통 오류 형식으로 응답하게 했다. `500` 으로 떨어지는 예외는 로그를 남긴다.
+
+### 선택 이유
+
+예외 종류마다 처리기를 하나씩 추가하면 빠뜨린 예외가 다시 `500` 이 된다. Spring 이 이미 예외와 상태 코드를 짝지어 두었으므로 그 결과를 받아 응답 형식만 바꾸는 쪽이 코드가 적고 빠질 일이 없다.
+
+### 배운 점
+
+클라이언트 잘못(4xx)과 서버 잘못(5xx)을 구분하지 않으면 오류율 지표가 의미를 잃는다. 관측을 붙이기 전에 상태 코드부터 정확해야 한다.

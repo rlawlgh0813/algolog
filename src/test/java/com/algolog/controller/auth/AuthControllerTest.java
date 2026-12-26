@@ -4,10 +4,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.matchesPattern;
 
 import com.algolog.dto.auth.LoginRequest;
 import com.algolog.dto.auth.SignupRequest;
+import com.algolog.support.ConcurrentRequests;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -95,5 +99,26 @@ class AuthControllerTest {
                 .content(objectMapper.writeValueAsString(loginRequest)))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("INVALID_LOGIN"));
+    }
+
+    @Test
+    @DisplayName("같은 이메일로 동시에 가입하면 한 건만 성공하고 나머지는 409 응답을 반환한다")
+    void signupConcurrentlyWithSameEmail() throws Exception {
+        int requestCount = 10;
+        String body = objectMapper.writeValueAsString(
+            new SignupRequest("race-" + UUID.randomUUID() + "@example.com", "password1234", "racer")
+        );
+
+        List<Integer> statuses = ConcurrentRequests.statuses(requestCount, () ->
+            mockMvc.perform(post("/api/auth/signup")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+                .andReturn()
+                .getResponse()
+                .getStatus()
+        );
+
+        assertThat(statuses).filteredOn(status -> status == 201).hasSize(1);
+        assertThat(statuses).filteredOn(status -> status == 409).hasSize(requestCount - 1);
     }
 }

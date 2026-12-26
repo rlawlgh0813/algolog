@@ -633,7 +633,7 @@ Response:
 
 | 코드 | HTTP Status | 설명 |
 | --- | --- | --- |
-| VALIDATION_ERROR | 400 | 요청값 검증 실패 |
+| VALIDATION_ERROR | 400 | 요청값 검증 실패, 형식이 깨진 JSON, 타입이 맞지 않는 값 |
 | DUPLICATE_EMAIL | 409 | 이미 사용 중인 이메일 |
 | DUPLICATE_PROBLEM | 409 | 이미 등록된 문제 |
 | INVALID_LOGIN | 401 | 이메일 또는 비밀번호 불일치 |
@@ -643,6 +643,8 @@ Response:
 | PROBLEM_NOT_FOUND | 404 | 문제 없음 |
 | SOLUTION_RECORD_NOT_FOUND | 404 | 풀이 기록 없음 |
 | COUNTER_EXAMPLE_NOT_FOUND | 404 | 반례 없음 |
+| RESOURCE_NOT_FOUND | 404 | 없는 주소 |
+| METHOD_NOT_ALLOWED | 405 | 지원하지 않는 HTTP 메서드 |
 | INTERNAL_SERVER_ERROR | 500 | 서버 내부 오류 |
 
 ## 9. 구현 시 주의할 점

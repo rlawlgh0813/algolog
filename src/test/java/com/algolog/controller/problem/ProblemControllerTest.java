@@ -1,5 +1,6 @@
 package com.algolog.controller.problem;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -11,6 +12,8 @@ import com.algolog.dto.auth.LoginRequest;
 import com.algolog.dto.auth.SignupRequest;
 import com.algolog.dto.problem.ProblemCreateRequest;
 import com.algolog.repository.problem.ProblemRepository;
+import com.algolog.support.ConcurrentRequests;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -140,6 +143,29 @@ class ProblemControllerTest {
             .andExpect(jsonPath("$.size").value(20))
             .andExpect(jsonPath("$.totalElements").value(1))
             .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    @DisplayName("같은 문제를 동시에 등록하면 한 건만 성공하고 나머지는 409 응답을 반환한다")
+    void createSameProblemConcurrently() throws Exception {
+        int requestCount = 10;
+        String token = bearerToken();
+        String body = objectMapper.writeValueAsString(
+            new ProblemCreateRequest(uniquePlatform(), uniqueProblemNumber(), "A+B", "Bronze V")
+        );
+
+        List<Integer> statuses = ConcurrentRequests.statuses(requestCount, () ->
+            mockMvc.perform(post("/api/problems")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", token)
+                    .content(body))
+                .andReturn()
+                .getResponse()
+                .getStatus()
+        );
+
+        assertThat(statuses).filteredOn(status -> status == 201).hasSize(1);
+        assertThat(statuses).filteredOn(status -> status == 409).hasSize(requestCount - 1);
     }
 
     private String uniquePlatform() {
