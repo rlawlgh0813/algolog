@@ -60,8 +60,8 @@
   <text class="tech" x="765" y="495" text-anchor="middle">[지표 · 대시보드]</text>
 
   <rect class="now" x="40" y="560" width="240" height="60" rx="6"/>
-  <text class="name" x="160" y="585" text-anchor="middle">GitHub Actions</text>
-  <text class="tech" x="160" y="606" text-anchor="middle">[시험 · 이미지 빌드]</text>
+  <text class="name" x="160" y="585" text-anchor="middle">GitHub</text>
+  <text class="tech" x="160" y="606" text-anchor="middle">[저장소 · push 마다 시험]</text>
 
   <path class="req" d="M420 94V188" marker-end="url(#a-req)"/>
   <text class="lreq" x="410" y="128" text-anchor="end">HTTP 요청 [REST · JWT]</text>
@@ -73,7 +73,7 @@
   <text class="lreq" x="290" y="284" text-anchor="middle">읽기 · 쓰기 [JDBC]</text>
 
   <path class="req" d="M480 254V328" marker-end="url(#a-req)"/>
-  <text class="lreq" x="490" y="312">조회 캐시</text>
+  <text class="lreq" x="490" y="312">총 건수 읽기</text>
 
   <path class="evt" d="M560 254V292H780V328" marker-end="url(#a-evt)"/>
   <text class="levt" x="670" y="284" text-anchor="middle">풀이 등록 이벤트</text>
@@ -88,7 +88,7 @@
   <text class="lrec" x="750" y="214" text-anchor="middle">지표 수집 [HTTP]</text>
 
   <path class="req" d="M160 560V532" marker-end="url(#a-req)"/>
-  <text class="lreq" x="172" y="551">이미지 배포</text>
+  <text class="lreq" x="172" y="551">코드 받아 실행 [git pull]</text>
 
   <rect class="now" x="330" y="566" width="26" height="16" rx="3"/>
   <text class="leg" x="364" y="579">지금 있음</text>

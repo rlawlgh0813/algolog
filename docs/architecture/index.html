@@ -299,8 +299,8 @@ const DATA = {
       role: '지표를 주기적으로 수집 · 보관', tech: 'Prometheus · Actuator 지표', numbers: [], files: [] },
     { id: 'grafana', layer: 'obs', col: 2, stage: 5, name: 'Grafana', sub: '지표 화면',
       role: '지표 그래프와 알림 화면', tech: 'Grafana', numbers: [], files: [] },
-    { id: 'ci', layer: 'base', col: 0, stage: 0, name: 'GitHub Actions', sub: 'push 마다 시험',
-      role: 'push 마다 통합 시험 실행', tech: 'GitHub Actions · Gradle', numbers: [],
+    { id: 'ci', layer: 'base', col: 0, stage: 0, name: 'GitHub', sub: '저장소 · push 마다 시험',
+      role: '코드 보관, push 마다 통합 시험 실행', tech: 'GitHub · GitHub Actions · Gradle', numbers: [],
       files: ['.github/workflows/ci.yml'] },
     { id: 'aws', layer: 'base', col: 2, stage: 1, name: 'AWS EC2 한 대', sub: 'Docker Compose',
       role: 'API 와 저장소를 한 서버에서 실행', tech: 'EC2 t3.small · Ubuntu 24.04 · Docker Compose',
@@ -323,7 +323,7 @@ const DATA = {
     { from: 'consumer', to: 'mysql', kind: 'req', label: '통계 갱신' },
     { from: 'controller', to: 'prometheus', kind: 'log', label: '지표 수집' },
     { from: 'prometheus', to: 'grafana', kind: 'log', label: '지표 조회' },
-    { from: 'ci', to: 'aws', kind: 'req', label: '이미지 배포' },
+    { from: 'ci', to: 'aws', kind: 'req', label: '코드 받아 실행 (git pull · deploy/up.sh)' },
   ],
   // 고른 단계에 없는 요소는 건너뛴다
   traces: {
