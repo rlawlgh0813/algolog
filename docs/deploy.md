@@ -100,8 +100,9 @@ cd /opt/algolog && git pull && deploy/up.sh
 
 | 확인 | 결과 |
 | --- | --- |
-| 새로 받은 저장소에서 `deploy/up.sh` (노트북, 빌드 캐시 있음) | 54초에 컨테이너 상태 검사 통과 |
-| 스모크 테스트 8단계 | 통과 |
+| 새로 받은 저장소에서 `deploy/up.sh` (노트북, 빌드 캐시 있음) | 24초에 컨테이너 넷(앱 · MySQL · Redis · Kafka) 상태 검사 통과 |
+| 스모크 테스트 9단계 (문제 통계가 Kafka 를 거쳐 반영되는 것까지) | 통과 |
+| 새 DB 로 올린 직후 대기 메모리 | 앱 552 MiB · MySQL 457 MiB · Kafka 332 MiB · Redis 6 MiB (합 1.32 GiB) |
 | `deploy/up.sh` 다시 실행 | 2초, `.env` 그대로 |
 | DB 포트 3306 | 같은 컴퓨터에서는 열림, 다른 주소로는 닫힘 |
 | Ubuntu 24.04 패키지 | docker.io 29.1.3 · docker-compose-v2 2.40.3 |
