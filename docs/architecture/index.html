@@ -194,13 +194,13 @@
 'use strict';
 
 /* ───────── 데이터: 단계가 끝날 때마다 여기만 고친다 ─────────
-   currentStage  끝난 마지막 단계 번호 (요소의 stage 가 이 값 이하면 "있음")
+   doneStages    끝난 단계 번호들 (요소의 stage 가 여기 있으면 "있음"). 순서대로 끝나지 않아도 된다
    workingStage  지금 하는 단계 번호 (그 단계 요소는 "진행 중"), 없으면 null
    stages[n].numbers / elements[].numbers  실제로 잰 값만. 비어 있으면 "아직 재지 않음"
    elements[].files  저장소에 생긴 파일 경로. 비어 있으면 "아직 없음" */
 const DATA = {
   asOf: '2026-12-26',
-  currentStage: 0,
+  doneStages: [0, 2],
   workingStage: 1,
   stages: [
     { name: '시작', tick: '시작', period: '12/26 기준', keep: 'API · MySQL 프로필 · CI',
@@ -212,7 +212,15 @@ const DATA = {
         '이미지 빌드부터 상태 확인 UP 까지 90초 · Spring 기동 6.6초',
         '스모크 테스트 8단계 통과 (MySQL 위 컨테이너)',
         '대기 상태 메모리: 앱 509 MiB · MySQL 445 MiB (docker stats, 로컬)'] },
-    { name: '부하 시험 · 색인', tick: '부하 시험', period: '12/29~31', keep: '색인 전 · 후 응답 시간', numbers: [] },
+    { name: '부하 시험 · 색인', tick: '부하 시험', period: '12/29~31', keep: '색인 전 · 후 응답 시간',
+      numbers: ['풀이 10만 건 · 동시 사용자 20명 · 앱과 MySQL 각각 CPU 1개 · 메모리 1 GB (2026-12-26, 로컬 Compose)',
+        '공개 풀이 최신순 p95 33.9초 → 999 ms · 처리량 0.5 → 28.1건/초 · 실패 37.5% → 0%',
+        '공개 풀이 조건 검색 p95 30.1초 → 898 ms · 실패 90% → 0%',
+        '내 풀이 목록 p95 2.7초 → 396 ms · 문제별 공개 풀이 755 → 397 ms',
+        '요청 한 건의 SQL 22개 → 2개 · 한 건씩 보낼 때 1.2~1.4초 → 0.01~0.03초',
+        '개수 쿼리 644 ms → 15~18 ms (값이 있는 조건만 SQL 에 넣음)',
+        '색인 3개 → 4개 · 10만 건 넣는 시간 16.6초 → 24.1초',
+        '남은 것: 3,000번째 쪽 p95 20.7초 · 공개 목록 부하 중 MySQL CPU 100%'] },
     { name: 'Redis 캐시', tick: 'Redis', period: '1/1~2', keep: '캐시 전 · 후 응답 시간, 무효화 시험', numbers: [] },
     { name: 'Kafka 통계', tick: 'Kafka', period: '1/3~5', keep: '중복 메시지 시험', numbers: [] },
     { name: '관측', tick: '관측', period: '1/6~7', keep: '장애 기록 한 쪽', numbers: [] },
@@ -233,7 +241,9 @@ const DATA = {
       role: 'API 를 호출하는 쪽', tech: 'HTTP · JSON · Bearer 토큰', numbers: [],
       files: ['docs/api-spec.md', 'scripts/smoke-test.sh'] },
     { id: 'k6', layer: 'use', col: 1, stage: 2, name: '부하 시험기', sub: 'k6',
-      role: '요청을 한꺼번에 보내 응답 시간 측정', tech: 'k6 · 기록 10만 건', numbers: [], files: [] },
+      role: '요청을 한꺼번에 보내 응답 시간 측정', tech: 'k6 · 기록 10만 건',
+      numbers: ['동시 사용자 20명 · 장면 다섯 개 · 장면마다 30초', '공개 풀이 최신순 처리량 0.5 → 28.1건/초', '내 풀이 목록 처리량 10.1 → 90.3건/초'],
+      files: ['loadtest/read.js', 'loadtest/seed.sql', 'loadtest/run.sh', 'loadtest/results/', 'docs/performance.md'] },
     { id: 'jwt', layer: 'api', col: 0, stage: 0, name: 'JWT 필터', sub: '토큰 확인',
       role: '요청마다 토큰을 확인해 사용자 식별', tech: 'Spring Security 필터 · HS256 JWT', numbers: [],
       files: ['src/main/java/com/algolog/global/security/jwt/JwtAuthenticationFilter.java',
@@ -246,15 +256,18 @@ const DATA = {
         'src/main/java/com/algolog/global/exception/GlobalExceptionHandler.java', 'docs/api-spec.md'] },
     { id: 'service', layer: 'api', col: 2, stage: 0, name: '서비스', sub: '업무 규칙',
       role: '문제 · 풀이 기록 · 반례의 업무 규칙과 트랜잭션', tech: 'Java 17 · Spring Data JPA',
-      numbers: ['통합 시험 38개 통과 · 시험 시간 합 11.44초 (2026-12-26)',
-        '동시 가입 10건: 201 1건 · 409 9건 (고치기 전 500 9건)'],
+      numbers: ['통합 시험 40개 통과 · 시험 시간 합 13.04초 (2026-12-26)',
+        '동시 가입 10건: 201 1건 · 409 9건 (고치기 전 500 9건)',
+        '목록 요청 한 건의 SQL 22개 → 2개 (N+1 제거)'],
       files: ['src/main/java/com/algolog/service/', 'src/main/java/com/algolog/repository/',
         'src/test/java/com/algolog/controller/'] },
     { id: 'mysql', layer: 'data', col: 2, stage: 0, name: 'MySQL', sub: 'Flyway 이력',
       role: '회원 · 문제 · 풀이 기록 · 반례 저장', tech: 'MySQL 8.4 · Flyway · JPA',
-      statusNote: '프로필과 로컬 Compose 까지, 서버 배포 전', numbers: ['엔티티 4개', 'Flyway V1 적용 0.125초', '스모크 테스트 8단계 통과', '대기 상태 메모리 445 MiB'],
+      statusNote: '프로필과 로컬 Compose 까지, 서버 배포 전', numbers: ['엔티티 4개', 'Flyway V1 · V2 적용 0.309초 (빈 DB)', '풀이 10만 건 · 본문 353 MB · 색인 4개 24 MB',
+        '목록 쿼리 0.2 ms · 개수 쿼리 15~18 ms (공개 7만 건)', '스모크 테스트 8단계 통과', '대기 상태 메모리 445 MiB'],
       files: ['src/main/resources/application-mysql.yml',
-        'src/main/resources/db/migration/mysql/V1__create_mvp_schema.sql', 'docker-compose.yml', 'docs/erd.md'] },
+        'src/main/resources/db/migration/mysql/V1__create_mvp_schema.sql',
+        'src/main/resources/db/migration/mysql/V2__add_list_indexes.sql', 'docker-compose.yml', 'docs/erd.md'] },
     { id: 'redis', layer: 'data', col: 3, stage: 3, name: 'Redis', sub: '조회 캐시',
       role: '자주 읽는 조회 결과 보관, 쓰기 때 무효화', tech: 'Redis · Spring Cache', numbers: [], files: [] },
     { id: 'consumer', layer: 'async', col: 2, stage: 4, name: '통계 소비자', sub: '중복 처리',
@@ -268,8 +281,8 @@ const DATA = {
     { id: 'ci', layer: 'base', col: 0, stage: 0, name: 'GitHub Actions', sub: 'push 마다 시험',
       role: 'push 마다 통합 시험 실행', tech: 'GitHub Actions · Gradle', numbers: [],
       files: ['.github/workflows/ci.yml'] },
-    { id: 'aws', layer: 'base', col: 2, stage: 1, name: 'AWS 서버 한 대', sub: 'Docker Compose',
-      role: 'API 와 저장소를 한 서버에서 실행', tech: 'AWS 서버 한 대 · Docker Compose',
+    { id: 'aws', layer: 'base', col: 2, stage: 1, name: '클라우드 서버 한 대', sub: 'Docker Compose',
+      role: 'API 와 저장소를 한 서버에서 실행', tech: '무료 계정 서버 한 대 · Docker Compose',
       statusNote: 'Docker 이미지 · Compose 준비까지, 서버 배포 전',
       numbers: ['앱 이미지 566 MB', '대기 상태 메모리: 앱 509 MiB · MySQL 445 MiB (로컬 Compose)'],
       files: ['Dockerfile', 'docker-compose.yml', '.env.example'] },
@@ -335,13 +348,14 @@ const LAST = DATA.stages.length - 1;
 const HOP_MS = 650;
 
 const st = {
-  stage: clamp(Math.round(qnum('stage', DATA.currentStage)), 0, LAST),
+  stage: clamp(Math.round(qnum('stage', Math.max(...DATA.doneStages))), 0, LAST),
   sel: null, zoom: clamp(qnum('zoom', 1), 0.6, 2.4), panX: 0, panY: 0, rx: 64, rz: -24,
   fit: null, trace: null, compact: false,
 };
 
-const statusOf = (e) => (e.stage <= DATA.currentStage ? '있음' : e.stage === DATA.workingStage ? '진행 중' : '예정');
-const stageState = (n) => (n <= DATA.currentStage ? '끝남' : n === DATA.workingStage ? '진행 중' : '예정');
+const isDone = (n) => DATA.doneStages.includes(n);
+const statusOf = (e) => (isDone(e.stage) ? '있음' : e.stage === DATA.workingStage ? '진행 중' : '예정');
+const stageState = (n) => (isDone(n) ? '끝남' : n === DATA.workingStage ? '진행 중' : '예정');
 const visible = (id) => byId[id].stage <= st.stage;
 const lineStage = (l) => Math.max(l.stage || 0, byId[l.from].stage, byId[l.to].stage);
 
@@ -364,7 +378,7 @@ for (const e of DATA.elements) {
   cardEls[e.id] = b;
 }
 $('#ticks').innerHTML = DATA.stages.map((s, i) => `<span>${i}<i>&nbsp;${esc(s.tick)}</i></span>`).join('');
-$('#asof').textContent = `기준 ${DATA.asOf} · 끝난 단계 ${DATA.currentStage} / ${LAST}`;
+$('#asof').textContent = `기준 ${DATA.asOf} · 끝난 단계 ${DATA.doneStages.filter((n) => n > 0).length} / ${LAST}`;
 slider.max = LAST;
 
 /* ───────── 3D 배치 ─────────
@@ -485,7 +499,7 @@ function drawLines() {
   svgL.innerHTML = pillars() + shown.map((l) => {
     const pair = shown.some((m) => m.from === l.to && m.to === l.from);
     const s = seg(l.from, l.to, pair ? 6 : 0);
-    return s ? arrow(s, l.kind + (lineStage(l) > DATA.currentStage ? ' plan' : '')) : '';
+    return s ? arrow(s, l.kind + (isDone(lineStage(l)) ? '' : ' plan')) : '';
   }).join('');
 }
 
@@ -563,7 +577,7 @@ function renderPanel() {
     const when = e.stage === 0 ? '시작 때부터' : `${e.stage}단계 ${sg.name} (${sg.period})`;
     const links = DATA.lines.filter((l) => l.from === e.id || l.to === e.id).map((l) => {
       const out = l.from === e.id, other = byId[out ? l.to : l.from];
-      const plan = lineStage(l) > DATA.currentStage ? ' (예정)' : '';
+      const plan = isDone(lineStage(l)) ? '' : ' (예정)';
       return `<li>${sample(l.kind)}<span>${out ? '→' : '←'} ${esc(other.name)} · ${esc(l.label)}${plan}</span></li>`;
     }).join('');
     p.innerHTML = `<p class="kick">${esc(DATA.layers[layerIdx[e.layer]].name)} 층</p><h2>${esc(e.name)}</h2><dl>`
