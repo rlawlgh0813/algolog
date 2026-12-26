@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" aria-labelledby="t d">
+  <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
+  <title id="t">목록 요청 한 건이 보내는 SQL, 고치기 전과 뒤</title>
+  <desc id="d">공개 풀이 목록 요청 한 건이 고치기 전에는 SQL 22개(목록 1, 개수 1, 문제 조회 20)를 보냈고 1.2~1.4초가 걸렸다. 고친 뒤에는 SQL 2개(목록 1, 개수 1)를 보내고 0.01~0.03초가 걸린다. 풀이 10만 건에서 잰 값이다.</desc>
+  <style>
+    text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
+    .name { font-size: 17px; font-weight: 700; }
+    .tech { font-size: 13px; fill: #5e5e5e; }
+    .box { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; }
+    .sql { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; stroke-dasharray: 6 5; }
+    .zone { fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 2 5; }
+    .req { fill: none; stroke: #1f6fd0; stroke-width: 2; }
+    .lreq { font-size: 13px; fill: #1f6fd0; }
+    .leg { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="q-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fd0"/></marker>
+  </defs>
+  <rect width="960" height="550" fill="#ffffff"/>
+
+  <rect class="zone" x="24" y="20" width="912" height="236" rx="10"/>
+  <text class="tech" x="40" y="42">고치기 전 [SQL 22개 · 요청 한 건 1.2~1.4초]</text>
+
+  <rect class="box" x="44" y="114" width="150" height="64" rx="6"/>
+  <text class="name" x="119" y="141" text-anchor="middle">목록 요청</text>
+  <text class="tech" x="119" y="163" text-anchor="middle">[공개 풀이 20건]</text>
+
+  <rect class="box" x="254" y="114" width="156" height="64" rx="6"/>
+  <text class="name" x="332" y="141" text-anchor="middle">앱</text>
+  <text class="tech" x="332" y="163" text-anchor="middle">[Spring Boot · JPA]</text>
+
+  <rect class="sql" x="470" y="60" width="300" height="52" rx="6"/>
+  <text class="name" x="620" y="82" text-anchor="middle">목록 쿼리 1개</text>
+  <text class="tech" x="620" y="102" text-anchor="middle">[공개 7만 줄을 읽어 정렬]</text>
+
+  <rect class="sql" x="470" y="120" width="300" height="52" rx="6"/>
+  <text class="name" x="620" y="142" text-anchor="middle">개수 쿼리 1개</text>
+  <text class="tech" x="620" y="162" text-anchor="middle">[본문 7만 줄 읽기 · 0.45~0.64초]</text>
+
+  <rect class="sql" x="470" y="180" width="300" height="52" rx="6"/>
+  <text class="name" x="620" y="202" text-anchor="middle">문제 조회 20개</text>
+  <text class="tech" x="620" y="222" text-anchor="middle">[기록마다 1개]</text>
+
+  <rect class="box" x="822" y="114" width="100" height="64" rx="6"/>
+  <text class="name" x="872" y="141" text-anchor="middle">MySQL</text>
+  <text class="tech" x="872" y="163" text-anchor="middle">[10만 건]</text>
+
+  <path class="req" d="M194 146H252" marker-end="url(#q-req)"/>
+  <text class="lreq" x="223" y="136" text-anchor="middle">HTTP</text>
+  <path class="req" d="M410 146H440V86H468" marker-end="url(#q-req)"/>
+  <path class="req" d="M410 146H468" marker-end="url(#q-req)"/>
+  <path class="req" d="M410 146H440V206H468" marker-end="url(#q-req)"/>
+  <path class="req" d="M770 86H796V146H820" marker-end="url(#q-req)"/>
+  <path class="req" d="M770 146H820" marker-end="url(#q-req)"/>
+  <path class="req" d="M770 206H796V146"/>
+
+  <rect class="zone" x="24" y="276" width="912" height="206" rx="10"/>
+  <text class="tech" x="40" y="298">고친 뒤 [SQL 2개 · 요청 한 건 0.01~0.03초]</text>
+
+  <rect class="box" x="44" y="355" width="150" height="64" rx="6"/>
+  <text class="name" x="119" y="382" text-anchor="middle">목록 요청</text>
+  <text class="tech" x="119" y="404" text-anchor="middle">[공개 풀이 20건]</text>
+
+  <rect class="box" x="254" y="355" width="156" height="64" rx="6"/>
+  <text class="name" x="332" y="382" text-anchor="middle">앱</text>
+  <text class="tech" x="332" y="404" text-anchor="middle">[Spring Boot · JPA]</text>
+
+  <rect class="sql" x="470" y="322" width="300" height="52" rx="6"/>
+  <text class="name" x="620" y="344" text-anchor="middle">목록 쿼리 1개</text>
+  <text class="tech" x="620" y="364" text-anchor="middle">[색인 순서로 20줄 · 문제 포함 · 0.2 ms]</text>
+
+  <rect class="sql" x="470" y="400" width="300" height="52" rx="6"/>
+  <text class="name" x="620" y="422" text-anchor="middle">개수 쿼리 1개</text>
+  <text class="tech" x="620" y="442" text-anchor="middle">[색인만 읽기 · 15~18 ms]</text>
+
+  <rect class="box" x="822" y="355" width="100" height="64" rx="6"/>
+  <text class="name" x="872" y="382" text-anchor="middle">MySQL</text>
+  <text class="tech" x="872" y="404" text-anchor="middle">[10만 건]</text>
+
+  <path class="req" d="M194 387H252" marker-end="url(#q-req)"/>
+  <text class="lreq" x="223" y="377" text-anchor="middle">HTTP</text>
+  <path class="req" d="M410 387H440V348H468" marker-end="url(#q-req)"/>
+  <path class="req" d="M410 387H440V426H468" marker-end="url(#q-req)"/>
+  <path class="req" d="M770 348H796V387H820" marker-end="url(#q-req)"/>
+  <path class="req" d="M770 426H796V387"/>
+
+  <rect class="box" x="40" y="508" width="26" height="16" rx="3"/>
+  <text class="leg" x="74" y="521">실행 단위</text>
+  <rect class="sql" x="160" y="508" width="26" height="16" rx="3"/>
+  <text class="leg" x="194" y="521">SQL</text>
+  <path class="req" d="M250 516H276"/>
+  <text class="leg" x="284" y="521">요청 · 명령</text>
+  <text class="tech" x="920" y="521" text-anchor="end">풀이 10만 건 · 동시 접속 없이 한 건씩 잰 값</text>
+</svg>

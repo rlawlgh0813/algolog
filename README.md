@@ -113,10 +113,14 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
   - 동시 요청에서의 중복 가입 · 중복 문제 등록을 `409` 로 응답
   - 잘못된 요청(깨진 JSON, 없는 주소, 지원하지 않는 메서드)을 `4xx` 공통 오류 형식으로 응답
 
+- 부하 시험과 조회 성능
+  - 풀이 10만 건, 동시 사용자 20명(k6)으로 목록 API 측정
+  - N+1 제거(SQL 22개 → 2개), 정렬용 · 개수용 색인, 값이 있는 조건만 넣는 동적 쿼리
+  - 공개 풀이 최신순 p95 33.9초 → 999 ms, 실패율 37.5% → 0% ([Performance](docs/performance.md))
+
 ### Next
 
-- AWS 배포
-- 풀이 10만 건 부하 시험과 색인
+- 클라우드 배포
 - Redis 조회 캐시
 - Kafka 로 통계 계산 분리
 - Prometheus · Grafana 관측
@@ -219,6 +223,7 @@ erDiagram
 - [ERD](docs/erd.md)
 - [Development Log](docs/development-log.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Performance](docs/performance.md)
 
 ## Run Locally
 
