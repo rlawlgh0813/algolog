@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +43,7 @@ public class ProblemController {
         @RequestParam(required = false) String platform,
         @RequestParam(required = false) String difficulty,
         @RequestParam(required = false) String keyword,
-        @PageableDefault(size = 20) Pageable pageable
+        @PageableDefault(size = 20, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable
     ) {
         PageResponse<ProblemResponse> response = problemService.search(
             platform,

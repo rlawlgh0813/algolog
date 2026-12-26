@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -47,7 +48,7 @@ public class SolutionRecordController {
         @RequestParam(required = false) String difficulty,
         @RequestParam(required = false) SolvingStatus solvingStatus,
         @RequestParam(required = false) Boolean reviewNeeded,
-        @PageableDefault(size = 20) Pageable pageable
+        @PageableDefault(size = 20, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable
     ) {
         PageResponse<MySolutionRecordResponse> response = solutionRecordService.searchMine(
             userId,
@@ -66,7 +67,7 @@ public class SolutionRecordController {
         @RequestParam(required = false) String difficulty,
         @RequestParam(required = false) SolvingStatus solvingStatus,
         @RequestParam(required = false) Boolean reviewNeeded,
-        @PageableDefault(size = 20) Pageable pageable
+        @PageableDefault(size = 20, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable
     ) {
         PageResponse<MySolutionRecordResponse> response = solutionRecordService.searchPublic(
             platform,
@@ -81,7 +82,7 @@ public class SolutionRecordController {
     @GetMapping("/api/problems/{problemId}/public-solution-records")
     public ResponseEntity<PageResponse<MySolutionRecordResponse>> getPublicByProblemId(
         @PathVariable Long problemId,
-        @PageableDefault(size = 20) Pageable pageable
+        @PageableDefault(size = 20, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable
     ) {
         PageResponse<MySolutionRecordResponse> response = solutionRecordService.getPublicByProblemId(
             problemId,

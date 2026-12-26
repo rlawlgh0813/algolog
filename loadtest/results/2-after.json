@@ -1,0 +1,57 @@
+{
+  "name": "2-after",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "public_latest",
+      "requests": 844,
+      "rps": 28.1,
+      "failed_rate": 0,
+      "med_ms": 706.1,
+      "p95_ms": 999,
+      "p99_ms": 1199.8,
+      "max_ms": 1306.2
+    },
+    {
+      "scene": "public_filtered",
+      "requests": 970,
+      "rps": 32.3,
+      "failed_rate": 0,
+      "med_ms": 604.5,
+      "p95_ms": 898.3,
+      "p99_ms": 1003.3,
+      "max_ms": 1397.5
+    },
+    {
+      "scene": "problem_public",
+      "requests": 2592,
+      "rps": 86.4,
+      "failed_rate": 0,
+      "med_ms": 204.6,
+      "p95_ms": 397.3,
+      "p99_ms": 496.4,
+      "max_ms": 695.2
+    },
+    {
+      "scene": "my_records",
+      "requests": 2709,
+      "rps": 90.3,
+      "failed_rate": 0,
+      "med_ms": 202.4,
+      "p95_ms": 395.5,
+      "p99_ms": 491.2,
+      "max_ms": 600.9
+    },
+    {
+      "scene": "public_deep_page",
+      "requests": 10,
+      "rps": 0.3,
+      "failed_rate": 0,
+      "med_ms": 20684.3,
+      "p95_ms": 20686.4,
+      "p99_ms": 20686.6,
+      "max_ms": 20686.6
+    }
+  ]
+}

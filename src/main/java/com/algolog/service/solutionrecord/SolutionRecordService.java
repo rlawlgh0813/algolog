@@ -17,6 +17,7 @@ import com.algolog.global.exception.ErrorCode;
 import com.algolog.repository.counterexample.CounterExampleRepository;
 import com.algolog.repository.problem.ProblemRepository;
 import com.algolog.repository.solutionrecord.SolutionRecordRepository;
+import com.algolog.repository.solutionrecord.SolutionRecordSpecs;
 import com.algolog.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -62,12 +63,9 @@ public class SolutionRecordService {
         Pageable pageable
     ) {
         getUser(authorId);
-        return PageResponse.from(solutionRecordRepository.searchMine(
-            authorId,
-            normalize(platform),
-            normalize(difficulty),
-            solvingStatus,
-            reviewNeeded,
+        return PageResponse.from(solutionRecordRepository.findAll(
+            SolutionRecordSpecs.matching(
+                authorId, null, null, normalize(platform), normalize(difficulty), solvingStatus, reviewNeeded),
             pageable
         ).map(MySolutionRecordResponse::from));
     }
@@ -80,12 +78,9 @@ public class SolutionRecordService {
         Boolean reviewNeeded,
         Pageable pageable
     ) {
-        return PageResponse.from(solutionRecordRepository.searchPublic(
-            Visibility.PUBLIC,
-            normalize(platform),
-            normalize(difficulty),
-            solvingStatus,
-            reviewNeeded,
+        return PageResponse.from(solutionRecordRepository.findAll(
+            SolutionRecordSpecs.matching(
+                null, Visibility.PUBLIC, null, normalize(platform), normalize(difficulty), solvingStatus, reviewNeeded),
             pageable
         ).map(MySolutionRecordResponse::from));
     }
@@ -99,9 +94,8 @@ public class SolutionRecordService {
             throw new BusinessException(ErrorCode.PROBLEM_NOT_FOUND);
         }
 
-        return PageResponse.from(solutionRecordRepository.findPublicByProblemId(
-            Visibility.PUBLIC,
-            problemId,
+        return PageResponse.from(solutionRecordRepository.findAll(
+            SolutionRecordSpecs.matching(null, Visibility.PUBLIC, problemId, null, null, null, null),
             pageable
         ).map(MySolutionRecordResponse::from));
     }
