@@ -67,8 +67,8 @@ Region 에서 Korea Central 을 고를 수 없거나 `RequestDisallowedByAzure` 
 1. 스왑 2 GB 를 만듭니다. 메모리 2 GiB 에서 Gradle 빌드가 메모리 부족으로 죽지 않게 하려는 것입니다.
 2. Docker, Compose, git 을 설치합니다.
 3. 저장소를 `/opt/algolog` 에 받습니다.
-4. [deploy/up.sh](../deploy/up.sh) 가 `.env` 를 만들고(권한 600) 이미지를 빌드해 MySQL, Redis, Kafka, 앱을 올립니다.
-5. 로그인 계정이 sudo 없이 docker 와 저장소를 쓰게 합니다.
+4. [deploy/up.sh](../deploy/up.sh) 가 `.env` 를 만들고(권한 600) 이미지를 빌드해 MySQL, Redis, Kafka, 앱을 올립니다. 이미지 받기가 끊겨 실패하면 30초 뒤 다시 올리고, 세 번까지 합니다.
+5. 로그인 계정이 sudo 없이 docker 와 저장소를 쓰게 합니다. 4번이 세 번 모두 실패해도 여기까지는 해서, 들어가서 `deploy/up.sh` 를 다시 돌릴 수 있습니다.
 
 비밀값(`JWT_SECRET`, MySQL 비밀번호)은 서버에서 `openssl rand` 로 만듭니다. 저장소와 이미지에는 들어가지 않습니다. Custom data 에도 비밀값을 넣지 않습니다.
 

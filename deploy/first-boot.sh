@@ -15,11 +15,19 @@ apt-get update
 apt-get install -y docker.io docker-compose-v2 git curl
 
 git clone https://github.com/rlawlgh0813/algolog.git /opt/algolog
-/opt/algolog/deploy/up.sh
 
-# 로그인 계정이 sudo 없이 docker 와 저장소를 쓰게 한다.
+# 이미지 받기가 네트워크 문제로 실패해도 서버가 빈 채로 남지 않게 세 번까지 다시 한다. 받은 층은 남아 있어 이어서 받는다.
+ok=0
+for _ in 1 2 3; do
+  if /opt/algolog/deploy/up.sh; then ok=1; break; fi
+  sleep 30
+done
+
+# 로그인 계정이 sudo 없이 docker 와 저장소를 쓰게 한다. 위에서 실패했어도 들어와서 고칠 수 있게 여기까지는 한다.
 # 첫 일반 사용자(uid 1000)가 로그인 계정이다: Azure 는 서버를 만들 때 적은 이름, AWS 는 ubuntu.
 if login_user=$(id -nu 1000 2>/dev/null); then
   usermod -aG docker "$login_user"
   chown -R "$login_user": /opt/algolog
 fi
+
+[ "$ok" = 1 ]
