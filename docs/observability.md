@@ -39,7 +39,7 @@
 
 ![대시보드](images/grafana-incident-before.png)
 
-장애 실험 한 번(4분 30초)을 본 화면이다. 위 숫자 다섯 개는 지금 값이다. 첫 화면에 주소별 응답 시간, DB 연결 수, 경보, 주소별 요청 수가 보이고, 그 아래에 연결을 쥔 · 기다린 시간, 5xx, 통계 밀림, 앱 CPU 와 힙이 있다. 대시보드는 [monitoring/grafana/dashboards/algolog.json](../monitoring/grafana/dashboards/algolog.json) 파일에서 읽어 온다.
+장애 실험 한 번(4분 30초)을 본 화면이다. 위 숫자 다섯 개는 지금 값이다. 첫 화면에 주소별 응답 시간, DB 연결 수, 경보, 주소별 요청 수가 보이고, 그 아래에 연결을 쥔 · 기다린 시간, 5xx, 통계 밀림, 앱 CPU 와 힙이 있다. 경보 칸은 규칙 다섯 개를 한 줄씩 두고 켜져 있던 시간만 빨갛게 칠한다. 대시보드는 [monitoring/grafana/dashboards/algolog.json](../monitoring/grafana/dashboards/algolog.json) 파일에서 읽어 온다.
 
 ## 띄우기
 

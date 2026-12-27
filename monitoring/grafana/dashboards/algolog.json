@@ -545,7 +545,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "켜져 있던 경보와 그 시간 (Prometheus 경보 규칙: monitoring/alerts.yml)",
+      "description": "경보 규칙 다섯 개가 켜져 있던 시간 (monitoring/alerts.yml). 규칙을 더하면 이 칸의 쿼리에도 이름을 더한다",
       "gridPos": {
         "x": 0,
         "y": 12,
@@ -558,7 +558,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (alertname) (ALERTS{alertstate=\"firing\"})",
+          "expr": "max by (alertname) (ALERTS{alertstate=\"firing\"}) or label_replace(vector(0), \"alertname\", \"앱_응답_없음\", \"\", \"\") or label_replace(vector(0), \"alertname\", \"응답_느림\", \"\", \"\") or label_replace(vector(0), \"alertname\", \"서버_오류\", \"\", \"\") or label_replace(vector(0), \"alertname\", \"DB_연결_대기\", \"\", \"\") or label_replace(vector(0), \"alertname\", \"통계_밀림\", \"\", \"\")",
           "legendFormat": "{{alertname}}",
           "refId": "A",
           "editorMode": "code",
@@ -580,14 +580,19 @@
             {
               "type": "value",
               "options": {
+                "0": {
+                  "text": "꺼짐",
+                  "color": "#ececec",
+                  "index": 0
+                },
                 "1": {
                   "text": "켜짐",
-                  "index": 0
+                  "color": "#d44a3a",
+                  "index": 1
                 }
               }
             }
-          ],
-          "noValue": "켜진 경보 없음"
+          ]
         },
         "overrides": []
       },
