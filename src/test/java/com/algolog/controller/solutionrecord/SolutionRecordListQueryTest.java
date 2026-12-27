@@ -16,6 +16,7 @@ import com.algolog.repository.problem.ProblemRepository;
 import com.algolog.repository.solutionrecord.SolutionRecordRepository;
 import com.algolog.repository.user.UserRepository;
 import jakarta.persistence.EntityManagerFactory;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.SessionFactory;
@@ -81,6 +82,34 @@ class SolutionRecordListQueryTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content[0].id").value(newer.getId()))
             .andExpect(jsonPath("$.content[1].id").value(older.getId()));
+    }
+
+    @Test
+    @DisplayName("공개 목록의 둘째 쪽부터는 번호를 먼저 찾아 그 쪽의 기록만 최신순으로 돌려준다")
+    void publicListReadsOnlyRequestedPage() throws Exception {
+        User author = createUser();
+        // 공개 목록에는 다른 시험의 풀이도 섞이므로, 이 시험의 문제만 가진 플랫폼으로 거른다
+        Problem problem = createProblem();
+        List<SolutionRecord> records = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            records.add(createSolutionRecord(author, problem));
+        }
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+
+        // 최신순으로 5, 4, 3, 2, 1 번째 기록이다. 두 건씩 나눈 둘째 쪽은 3, 2 번째 기록이다.
+        mockMvc.perform(get("/api/public/solution-records")
+                .param("platform", problem.getPlatform())
+                .param("page", "1")
+                .param("size", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content.length()").value(2))
+            .andExpect(jsonPath("$.content[0].id").value(records.get(2).getId()))
+            .andExpect(jsonPath("$.content[1].id").value(records.get(1).getId()))
+            .andExpect(jsonPath("$.totalElements").value(5));
+
+        // 번호 찾기 1 + 그 번호의 기록과 문제 1 + 총 건수 1
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(3);
     }
 
     private User createUser() {
