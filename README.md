@@ -11,7 +11,7 @@
 | API | 15개, 통합 시험 53개 (GitHub Actions) |
 | 실행 | Docker Compose 한 줄 ([Run With Docker](#run-with-docker)) |
 | 측정 환경 | 노트북의 Docker Compose. 앱과 MySQL 을 각각 CPU 코어 하나 · 메모리 1 GB 에 묶음 |
-| 배포 | Azure VM 용 스크립트와 절차까지 준비 ([Deploy](docs/deploy.md)). 서버에는 아직 올리지 않음 |
+| 배포 | Azure VM 용 스크립트와 절차까지 준비 ([Deploy](docs/deploy.md)). 서버 크기(코어 하나 · 메모리 2 GiB)로 묶은 상자에서 첫 부팅 5분 49초 · 6분 8초. 서버에는 아직 올리지 않음 |
 
 ## Results
 

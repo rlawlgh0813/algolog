@@ -27,10 +27,22 @@ Azure 공개 가격표(Korea Central, 2026-12-26)로 계산한 값입니다. 한
 
 B1ms 로 시작합니다. Kafka 까지 올린 대기 상태가 1.39 GiB 라 남는 메모리는 0.6 GiB 쯤이고, 스왑 2 GB 를 둡니다. 관측 도구는 Prometheus 만 올립니다([관측 도구](#관측-도구)). Grafana 까지 올리려면 포털의 Size 에서 B2s 로 바꿉니다.
 
+## CPU 한도
+
+B1ms 는 평소에 vCPU 의 20% 까지만 씁니다. 덜 쓴 만큼 여유분이 쌓이고(1시간에 12분어치, 최대 288분어치), 20% 를 넘는 구간은 쌓인 여유분으로 씁니다. 새 서버는 30분어치를 갖고 시작합니다. Azure 문서는 이 여유분을 CPU credits 라고 부릅니다.
+
+| 확인 | 노트북에서 잰 값 (코어 하나 · 메모리 2 GiB 상자, 2회) | B1ms 의 한도 |
+| --- | --- | --- |
+| 첫 부팅에 쓴 CPU | 4분 8초 · 4분 18초 | 처음 주는 30분어치 |
+| 대기 중 CPU | 12~13% | 평소 20% |
+
+노트북 코어와 Azure vCPU 는 속도가 달라 어림값입니다. 서버에서는 포털의 Metrics → CPU Credits Remaining 으로 남은 여유분을 봅니다. 이 서버는 API 가 응답하는 것을 보여 주는 용도이고, 부하 시험은 노트북에서 합니다([Performance](performance.md)).
+
 ## 포털에서 한 번 하는 일
 
 1. [Azure for Students](https://azure.microsoft.com/free/students) 에서 Start free 를 누르고 Microsoft 계정으로 로그인한 뒤 학교 메일로 학생 인증을 합니다. 카드 입력 칸이 나오면 학생용 가입이 아니므로 멈춥니다.
-2. [Azure 포털](https://portal.azure.com) → Virtual machines → Create → Virtual machine 에서 아래 값으로 서버를 만듭니다.
+2. 크레딧 알림을 겁니다. 포털 검색창에 Budgets 를 쳐서 Cost Management 의 Budgets 로 들어가 Add 를 누르고, 금액 `30`(한 달 예상 $25 보다 조금 위), 알림 조건 Actual `90`%, 받을 메일을 적습니다. 알림 메일만 보내고 서버를 멈추지는 않습니다.
+3. [Azure 포털](https://portal.azure.com) → Virtual machines → Create → Virtual machine 에서 아래 값으로 서버를 만듭니다.
 
    | 탭 | 칸 | 값 |
    | --- | --- | --- |
@@ -49,14 +61,14 @@ B1ms 로 시작합니다. Kafka 까지 올린 대기 상태가 1.39 GiB 라 남�
 
    Review + create → Create 를 누르면 나오는 창에서 Download private key and create resource 를 누릅니다. 받은 `algolog-key.pem` 은 `~/.ssh/` 로 옮기고 `chmod 400` 을 겁니다. 저장소에 넣지 않습니다.
 
-3. 만든 서버의 Networking 에서 인바운드 규칙을 고칩니다.
+4. 만든 서버의 Networking 에서 인바운드 규칙을 고칩니다.
 
    | 규칙 | Source | Destination port ranges | Protocol | Action |
    | --- | --- | --- | --- | --- |
    | SSH (이미 있음) | 내 IP 로 바꿈 | 22 | TCP | Allow |
    | 새로 추가 (`allow-8080`) | Any | 8080 | TCP | Allow |
 
-4. 서버 Overview 의 Public IP address 를 적어 둡니다.
+5. 서버 Overview 의 Public IP address 를 적어 둡니다.
 
 Region 에서 Korea Central 을 고를 수 없거나 `RequestDisallowedByAzure` 오류가 나면 학생 구독에 걸린 리전 제한입니다. 포털의 Policy → Assignments → Allowed resource deployment regions 에 적힌 리전 가운데 가까운 곳을 고릅니다.
 
@@ -125,5 +137,12 @@ ssh -i ~/.ssh/algolog-key.pem -L 9090:localhost:9090 azureuser@<고정 주소>
 | 로그인 계정 찾기 (Ubuntu 24.04 컨테이너) | uid 1000 계정이 docker 그룹에 들어가고 저장소 주인이 됨. 계정이 없으면 건너뜀 |
 | 관측 도구까지 올린 메모리 (노트북) | 앱 363~503 · MySQL 566~594 · Kafka 360~381 · Redis 8~15 · Prometheus 77~101 · Grafana 378~412 MiB (합 1.7~2.0 GiB) |
 | 서비스 포트 8080 의 지표 주소 | `/actuator/prometheus` 404. 지표는 서버 밖으로 열지 않는 관리 포트 8081 에서만 나감 |
+| 서버 크기로 묶은 상자(코어 하나 · 메모리 2 GiB)에서 main 을 새로 받아 `deploy/up.sh` ([deploy/dry-run.sh](../deploy/dry-run.sh), 2회) | 5분 49초 · 6분 8초에 상태 검사 통과, 스모크 9단계 통과 |
+| 같은 상자의 메모리 | 프로그램이 쥔 메모리 1.2~1.3 GiB. 한도에 1만 번 넘게 닿아 파일 캐시를 비웠고, 메모리 부족으로 죽은 프로세스는 0 |
+| 같은 상자에 Prometheus 를 더함 | 올린 직후 34 MiB, 앱 지표 수집 확인(`up` = 1), 대기 중 CPU 12% |
+| 같은 상자의 첫 시도 | 34초 만에 Redis 이미지 받기가 응답 시간 초과로 끊겨 `deploy/up.sh` 실패 → `deploy/first-boot.sh` 가 세 번까지 다시 올리게 함 |
+| 다시 올리는 부분만 떼어 가짜 `up.sh` 로 실행 | 두 번 실패 뒤 성공하면 세 번째에 끝나고 종료 값 0, 세 번 모두 실패하면 계정 단계까지 한 뒤 종료 값 1 |
+
+상자는 Docker 안의 Docker 이고, 안쪽 컨테이너가 쓰는 메모리와 CPU 가 바깥 상자의 한도에 합쳐 잡힙니다. 실제 서버와 다른 점이 셋 있습니다. apt 설치와 스왑 만들기는 돌리지 않았습니다. 상자는 스왑을 못 써서 서버(스왑 2 GB)보다 빡빡한 조건이었습니다. CPU 는 노트북 코어 하나라 Azure vCPU 와 속도가 다릅니다.
 
 Azure 에서의 첫 부팅 시간과 메모리는 배포한 뒤 채웁니다. 포털 화면의 칸 이름도 그때 실제 화면과 맞춰 봅니다.
