@@ -6,7 +6,7 @@
 
 > Status: MVP implemented
 >
-> Current stage: AlgoLog MVP 핵심 API 구현
+> Current stage: 부하 시험, 캐시, 이벤트 처리, 관측까지 구현. Azure VM 배포 준비 중
 
 ## Why I Built This
 
@@ -130,14 +130,18 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
   - Kafka 를 멈춰도 풀이 등록은 201, 다시 켜면 7.0초 뒤 통계 반영. 통계 줄이 8초 잠겼을 때 등록 6.97초 → 7 ms
   - 코어 하나에서 등록 처리량은 6~12% 줄어듦 (676 → 636건/초, [Performance](docs/performance.md#문제-통계-분리-kafka))
 
+- 관측과 장애 대응
+  - 응답 시간, 5xx, DB 연결 수와 대기 수, 밀린 이벤트 수를 Prometheus 로 모으고 Grafana 대시보드와 경보 규칙 5개로 봄 ([Observability](docs/observability.md))
+  - 지표는 서버 밖으로 열지 않는 관리 포트에서만 내보냄
+  - 일부러 낸 장애: 공개 목록 깊은 쪽 요청이 몰려 평소 요청의 24~29% 가 실패. DB 연결 대기 경보가 25초 뒤 켜졌고, 지표와 MySQL 실행 목록으로 원인 쿼리를 찾음 ([Incident Report](docs/incident-report.md))
+  - 깊은 쪽은 번호만 먼저 찾도록 고쳐 쿼리 한 건 0.93초 → 0.02초. 같은 장애에서 실패 505~625건 → 0건, p95 8.8~9.4초 → 631~648 ms
+
 ### Next
 
 - Azure VM 배포 (스크립트와 절차는 준비됨: [Deploy](docs/deploy.md))
-- Prometheus · Grafana 관측
+- 깊은 쪽을 마지막 기록 기준으로 넘기기, 요청 수 제한
 
 ## Architecture
-
-실선 상자는 지금 구현된 것, 점선 상자는 `Next` 에서 더할 것입니다.
 
 ![AlgoLog 구조](docs/images/architecture-plan.svg)
 
@@ -246,6 +250,8 @@ erDiagram
 - [Development Log](docs/development-log.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Performance](docs/performance.md)
+- [Observability](docs/observability.md)
+- [Incident Report](docs/incident-report.md)
 - [Deploy](docs/deploy.md)
 
 ## Run Locally
@@ -350,10 +356,16 @@ BASE_URL=http://localhost:8080 ./scripts/smoke-test.sh
 
 ![Docker 이미지 빌드와 Compose 실행 구성](docs/images/docker-run.svg)
 
+Prometheus 와 Grafana 까지 함께 실행하려면 `obs` 프로필을 더합니다. 대시보드는 http://localhost:3000 (로그인 없이 보기), Prometheus 는 http://localhost:9090 입니다.
+
+```bash
+docker compose --profile app --profile obs up -d --build
+```
+
 Stop:
 
 ```bash
-docker compose --profile app down
+docker compose --profile app --profile obs down
 ```
 
 MySQL profile environment variables:
@@ -368,6 +380,7 @@ MySQL profile environment variables:
 | `CACHE_TTL` | `10s` | How long a cached total count is kept |
 | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka address for problem statistics events |
 | `STATS_MODE` | `kafka` | `kafka`: update problem statistics through Kafka, `sync`: update them inside the record transaction |
+| `MANAGEMENT_PORT` | `8081` | Port for `/actuator/prometheus`. Not published outside the container |
 | `JWT_ACCESS_TOKEN_EXPIRATION_MILLIS` | `3600000` | Access token lifetime |
 | `JPA_DDL_AUTO` | `validate` | Hibernate schema validation mode |
 

@@ -25,7 +25,7 @@ Azure 공개 가격표(Korea Central, 2026-12-26)로 계산한 값입니다. 한
 | B1ms | 2 GiB | $19.0 | $3.65 | $2.40 | 약 $25 | 약 4.0개월 |
 | B2s | 4 GiB | $38.0 | $3.65 | $2.40 | 약 $44 | 약 2.3개월 |
 
-B1ms 로 시작합니다. Kafka 까지 올린 대기 상태가 1.39 GiB 라 남는 메모리는 0.6 GiB 쯤이고, 스왑 2 GB 를 둡니다. 관측 도구를 더한 뒤 다시 재서 모자라면 포털의 Size 에서 B2s 로 바꿉니다.
+B1ms 로 시작합니다. Kafka 까지 올린 대기 상태가 1.39 GiB 라 남는 메모리는 0.6 GiB 쯤이고, 스왑 2 GB 를 둡니다. 관측 도구는 Prometheus 만 올립니다([관측 도구](#관측-도구)). Grafana 까지 올리려면 포털의 Size 에서 B2s 로 바꿉니다.
 
 ## 포털에서 한 번 하는 일
 
@@ -90,6 +90,22 @@ cd /opt/algolog && git pull && deploy/up.sh
 
 `.env` 가 이미 있으면 다시 만들지 않으므로 DB 비밀번호와 로그인 토큰 서명 키가 유지됩니다.
 
+## 관측 도구
+
+`deploy/up.sh` 는 관측 도구를 켜지 않습니다. 노트북에서 잰 메모리가 Prometheus 77~101 MiB, Grafana 378~412 MiB 라서, 2 GiB 서버에는 Prometheus 만 올립니다.
+
+```bash
+cd /opt/algolog && docker compose --profile obs up -d prometheus
+```
+
+Prometheus 는 서버 안에서만 열립니다. 노트북에서 SSH 터널을 열고 http://localhost:9090/alerts 로 경보를, http://localhost:9090/graph 로 지표를 봅니다.
+
+```bash
+ssh -i ~/.ssh/algolog-key.pem -L 9090:localhost:9090 azureuser@<고정 주소>
+```
+
+서버를 B2s (4 GiB) 로 바꾼 뒤에는 `docker compose --profile obs up -d` 로 Grafana 까지 켜고, 터널에 `-L 3000:localhost:3000` 을 더해 http://localhost:3000 으로 대시보드를 봅니다. 지표와 경보의 뜻은 [Observability](observability.md) 에 있습니다.
+
 ## 크레딧 확인, 끄기, 지우기
 
 - 남은 크레딧: 포털에서 Education 을 검색해 Overview 를 봅니다.
@@ -107,5 +123,7 @@ cd /opt/algolog && git pull && deploy/up.sh
 | DB 포트 3306 | 같은 컴퓨터에서는 열림, 다른 주소로는 닫힘 |
 | Ubuntu 24.04 패키지 | docker.io 29.1.3 · docker-compose-v2 2.40.3 |
 | 로그인 계정 찾기 (Ubuntu 24.04 컨테이너) | uid 1000 계정이 docker 그룹에 들어가고 저장소 주인이 됨. 계정이 없으면 건너뜀 |
+| 관측 도구까지 올린 메모리 (노트북) | 앱 363~503 · MySQL 566~594 · Kafka 360~381 · Redis 8~15 · Prometheus 77~101 · Grafana 378~412 MiB (합 1.7~2.0 GiB) |
+| 서비스 포트 8080 의 지표 주소 | `/actuator/prometheus` 404. 지표는 서버 밖으로 열지 않는 관리 포트 8081 에서만 나감 |
 
 Azure 에서의 첫 부팅 시간과 메모리는 배포한 뒤 채웁니다. 포털 화면의 칸 이름도 그때 실제 화면과 맞춰 봅니다.

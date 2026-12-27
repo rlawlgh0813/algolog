@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" width="1040" height="520" role="img" aria-labelledby="t d">
+  <!-- Author: Jiho Kim <rlawlgh0813@gmail.com> -->
+  <title id="t">지표가 앱에서 대시보드까지 가는 경로</title>
+  <desc id="d">사용자의 요청은 앱의 서비스 포트 8080 으로 들어온다. 앱은 응답 시간, DB 연결, 밀린 이벤트 수, JVM 상태를 재서 관리 포트 8081 로 내놓는다. Prometheus 가 5초마다 관리 포트에서 지표를 읽어 7일 동안 보관하고 경보 규칙 다섯 개를 평가한다. 운영자는 SSH 터널로 Grafana 에 접속하고, Grafana 는 Prometheus 를 조회해 대시보드를 그린다. 관리 포트와 Prometheus, Grafana 는 서버 밖으로 열리지 않는다.</desc>
+  <style>
+    text { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f1f1f; }
+    .name { font-size: 17px; font-weight: 700; }
+    .tech { font-size: 13px; fill: #5e5e5e; }
+    .box { fill: #ffffff; stroke: #1f1f1f; stroke-width: 1.6; }
+    .zone { fill: none; stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 2 5; }
+    .req { fill: none; stroke: #1f6fd0; stroke-width: 2; }
+    .rec { fill: none; stroke: #7a7a7a; stroke-width: 2; stroke-dasharray: 6 5; }
+    .lreq { font-size: 13px; fill: #1f6fd0; }
+    .lrec { font-size: 13px; fill: #5e5e5e; }
+    .leg { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="o-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fd0"/></marker>
+    <marker id="o-rec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker>
+  </defs>
+  <rect width="1040" height="520" fill="#ffffff"/>
+
+  <rect class="box" x="24" y="100" width="150" height="72" rx="6"/>
+  <text class="name" x="99" y="142" text-anchor="middle">사용자</text>
+
+  <rect class="zone" x="204" y="20" width="622" height="420" rx="10"/>
+  <text class="tech" x="220" y="42">서버 한 대 [Docker Compose]</text>
+
+  <rect class="box" x="234" y="58" width="290" height="340" rx="6"/>
+  <text class="name" x="379" y="86" text-anchor="middle">앱</text>
+
+  <rect class="box" x="254" y="100" width="250" height="72" rx="6"/>
+  <text class="name" x="379" y="130" text-anchor="middle">서비스 포트 :8080</text>
+  <text class="tech" x="379" y="152" text-anchor="middle">[API · 상태 확인 /healthz]</text>
+
+  <text class="tech" x="270" y="204">재는 것</text>
+  <text class="tech" x="270" y="226">응답 시간 [주소별 · 구간별 건수]</text>
+  <text class="tech" x="270" y="246">DB 연결 [쓰는 중 · 기다리는 요청]</text>
+  <text class="tech" x="270" y="266">밀린 이벤트 수 [5초마다 세어 둠]</text>
+  <text class="tech" x="270" y="286">Kafka 소비 지연 · JVM · CPU</text>
+
+  <rect class="box" x="254" y="306" width="250" height="72" rx="6"/>
+  <text class="name" x="379" y="336" text-anchor="middle">관리 포트 :8081</text>
+  <text class="tech" x="379" y="358" text-anchor="middle">[지표 /actuator/prometheus]</text>
+
+  <rect class="box" x="596" y="100" width="210" height="72" rx="6"/>
+  <text class="name" x="701" y="130" text-anchor="middle">Grafana</text>
+  <text class="tech" x="701" y="152" text-anchor="middle">[대시보드 · 보기만 가능]</text>
+
+  <rect class="box" x="596" y="296" width="210" height="92" rx="6"/>
+  <text class="name" x="701" y="328" text-anchor="middle">Prometheus</text>
+  <text class="tech" x="701" y="350" text-anchor="middle">[7일 보관]</text>
+  <text class="tech" x="701" y="368" text-anchor="middle">[경보 규칙 5개]</text>
+
+  <rect class="box" x="866" y="100" width="150" height="72" rx="6"/>
+  <text class="name" x="941" y="142" text-anchor="middle">운영자</text>
+
+  <path class="req" d="M174 136H252" marker-end="url(#o-req)"/>
+  <text class="lreq" x="188" y="126" text-anchor="middle">요청</text>
+
+  <path class="rec" d="M504 342H594" marker-end="url(#o-rec)"/>
+  <text class="lrec" x="560" y="332" text-anchor="middle">지표</text>
+  <text class="lrec" x="560" y="362" text-anchor="middle">[5초마다]</text>
+
+  <path class="req" d="M701 172V294" marker-end="url(#o-req)"/>
+  <text class="lreq" x="689" y="230" text-anchor="end">조회</text>
+  <text class="lreq" x="689" y="248" text-anchor="end">[5초마다 새로 그림]</text>
+
+  <path class="req" d="M866 136H808" marker-end="url(#o-req)"/>
+  <text class="lreq" x="941" y="196" text-anchor="middle">화면 보기</text>
+  <text class="lreq" x="941" y="214" text-anchor="middle">[SSH 터널]</text>
+
+  <text class="tech" x="220" y="424">서버 밖에서는 8080 만 보인다. 8081, Prometheus, Grafana 는 서버 안에서만 열린다.</text>
+
+  <path class="req" d="M28 486H68" marker-end="url(#o-req)"/>
+  <text class="leg" x="78" y="491">요청 · 명령</text>
+  <path class="rec" d="M214 486H254" marker-end="url(#o-rec)"/>
+  <text class="leg" x="264" y="491">기록 · 지표</text>
+</svg>
