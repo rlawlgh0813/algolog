@@ -1,0 +1,27 @@
+{
+  "name": "5-list-before-rep3",
+  "vus": 20,
+  "duration_s": 30,
+  "rows": [
+    {
+      "scene": "public_latest",
+      "requests": 13818,
+      "rps": 460.6,
+      "failed_rate": 0,
+      "med_ms": 37.3,
+      "p95_ms": 77.8,
+      "p99_ms": 105.8,
+      "max_ms": 361.3
+    },
+    {
+      "scene": "public_deep_page",
+      "requests": 100,
+      "rps": 3.3,
+      "failed_rate": 0,
+      "med_ms": 6739.7,
+      "p95_ms": 13800,
+      "p99_ms": 13922.4,
+      "max_ms": 20682.6
+    }
+  ]
+}
