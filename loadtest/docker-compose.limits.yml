@@ -22,4 +22,4 @@ services:
     mem_limit: 256m
   grafana:
     cpuset: "${OBS_CPU:-7}"
-    mem_limit: 256m
+    mem_limit: 512m
