@@ -94,8 +94,8 @@ Validation:
 | 필드 | 조건 |
 | --- | --- |
 | email | 필수, 이메일 형식, 중복 불가 |
-| password | 필수, 최소 길이 정책 적용 예정 |
-| nickname | 필수 |
+| password | 필수, 8자 이상 100자 이하 |
+| nickname | 필수, 50자 이하 |
 
 예외:
 

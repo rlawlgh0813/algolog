@@ -398,3 +398,24 @@ MVP 구현 결과를 문서와 포트폴리오 설명에 맞게 정리합니다.
 ```
 
 결과: 성공
+
+## 배포 준비부터 관측까지 (2026-12)
+
+MVP 뒤의 작업은 이슈와 브랜치를 따로 두지 않고 main 에 단계별로 커밋했습니다. 단계마다 붙이기 전과 뒤를 재고, 값과 방법을 문서에 남겼습니다.
+
+| 단계 | 한 일 | 커밋 | 기록 |
+| --- | --- | --- | --- |
+| 배포 준비 | 동시 가입 409, 잘못된 요청 4xx, Docker 이미지, Compose, 상태 확인 주소, 서버 첫 기동 스크립트 | `b6cfb20` `8cb0858` `a20ae65` `e56e91d` | [Deploy](deploy.md) |
+| 부하 시험 · 색인 | 풀이 10만 건 넣기, k6 장면, N+1 제거, 색인, 동적 쿼리 | `4ff978e` `90d4859` `c04b03e` | [Performance](performance.md#결과) |
+| 캐시 | 공개 목록 총 건수를 Redis 에 10초 보관, 측정 방법 고침(코어 고정, 번갈아 재기) | `1b1b086` `7fa8c12` `41dea34` | [Performance](performance.md#총-건수-캐시-redis) |
+| 이벤트 처리 | 문제 통계 API, 아웃박스 → 릴레이 → Kafka → 소비자, 같은 이벤트는 한 번만 | `d23c48e` `176019f` `e5aae14` | [Performance](performance.md#문제-통계-분리-kafka) |
+| 관측 · 장애 대응 | 관리 포트 지표, Prometheus 경보 규칙, Grafana 대시보드, 장애 실험, 깊은 쪽 조회 수정 | `a01368a` `62bd7ac` `850947c` `d254c98` | [Observability](observability.md), [Incident Report](incident-report.md) |
+| 정리 | README 를 결과 중심으로 다시 씀, 장애 실험 시연 화면 | | [README](../README.md) |
+
+### 검증
+
+```bash
+./gradlew test
+```
+
+결과: 통합 시험 53개 성공 (GitHub Actions)
