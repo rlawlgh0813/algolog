@@ -79,7 +79,7 @@
 
   <rect class="box" x="676" y="400" width="280" height="84" rx="6"/>
   <text class="name" x="816" y="430" text-anchor="middle">바깥에서 확인</text>
-  <text class="tech" x="816" y="452" text-anchor="middle">[curl 고정주소:8080/actuator/health]</text>
+  <text class="tech" x="816" y="452" text-anchor="middle">[curl 고정주소:8080/healthz]</text>
   <text class="tech" x="816" y="470" text-anchor="middle">[scripts/smoke-test.sh]</text>
 
   <path class="res" d="M854 332V398" marker-end="url(#f-res)"/>

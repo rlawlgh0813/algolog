@@ -4,10 +4,13 @@ package com.algolog.service.problemstats;
 import com.algolog.domain.outbox.OutboxEvent;
 import com.algolog.global.config.KafkaConfig;
 import com.algolog.repository.outbox.OutboxEventRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -24,6 +27,21 @@ public class OutboxRelay {
 
     private final OutboxEventRepository outboxEventRepository;
     private final KafkaTemplate<String, String> kafkaTemplate;
+    private final MeterRegistry meterRegistry;
+
+    // 아직 Kafka 로 보내지 못한 이벤트 수 (지표 algolog_outbox_pending). 이 값이 계속 크면 통계가 밀리고 있다.
+    private final AtomicLong pending = new AtomicLong();
+
+    @PostConstruct
+    void registerPendingGauge() {
+        meterRegistry.gauge("algolog.outbox.pending", pending);
+    }
+
+    // 지표를 읽을 때마다 세지 않고 미리 세어 둔다. DB 가 막혔을 때 지표 읽기까지 같이 막히지 않게 하려는 것이다.
+    @Scheduled(fixedDelayString = "${algolog.outbox.count-interval-ms:5000}")
+    public void countPending() {
+        pending.set(outboxEventRepository.count());
+    }
 
     // 한 번에 읽는 건수. findTop100ByOrderByIdAsc 의 100 과 같아야 한다.
     private static final int BATCH_SIZE = 100;

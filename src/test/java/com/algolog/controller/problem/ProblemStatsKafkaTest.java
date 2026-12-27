@@ -10,6 +10,7 @@ import com.algolog.domain.solutionrecord.SolvingStatus;
 import com.algolog.global.config.KafkaConfig;
 import com.algolog.repository.outbox.OutboxEventRepository;
 import com.algolog.support.TestApi;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -44,6 +45,9 @@ class ProblemStatsKafkaTest {
     @Autowired
     private OutboxEventRepository outboxEventRepository;
 
+    @Autowired
+    private MeterRegistry meterRegistry;
+
     private TestApi api;
 
     @BeforeEach
@@ -64,6 +68,8 @@ class ProblemStatsKafkaTest {
             assertThat(api.stats(problemId).get("reviewNeededCount").asLong()).isEqualTo(1);
             assertThat(outboxEventRepository.count()).isZero();
         });
+        // 밀린 이벤트 수 지표가 등록되어 있다 (값을 세는 것은 OutboxRelayTest 에서 본다)
+        assertThat(meterRegistry.find("algolog.outbox.pending").gauge()).isNotNull();
     }
 
     @Test

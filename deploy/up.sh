@@ -14,10 +14,11 @@ MYSQL_USER=algolog
 MYSQL_PASSWORD=$(openssl rand -hex 24)
 MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
 JWT_SECRET=$(openssl rand -hex 32)
+GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)
 ENV
 fi
 
 # --wait: 컨테이너들의 상태 검사가 통과할 때까지 기다리고, 실패하면 0 이 아닌 값으로 끝난다.
 docker compose --profile app up -d --build --wait --wait-timeout 600
-curl -fsS http://localhost:8080/actuator/health
+curl -fsS http://localhost:8080/healthz
 echo

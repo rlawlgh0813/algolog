@@ -16,3 +16,10 @@ services:
   kafka:
     cpuset: "${KAFKA_CPU:-6}"
     mem_limit: 768m
+  # 지표 수집과 화면은 앱 · DB 와 다른 코어에 둔다 (--profile obs 로 띄울 때만 쓰인다).
+  prometheus:
+    cpuset: "${OBS_CPU:-7}"
+    mem_limit: 256m
+  grafana:
+    cpuset: "${OBS_CPU:-7}"
+    mem_limit: 256m

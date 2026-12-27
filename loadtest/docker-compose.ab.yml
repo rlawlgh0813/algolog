@@ -20,7 +20,7 @@ services:
     cpuset: "${NOCACHE_CPU:-7}"
     mem_limit: 1g
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10

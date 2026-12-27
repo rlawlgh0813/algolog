@@ -109,7 +109,7 @@ AlgoLog는 이런 정보를 단순한 게시글 본문에 섞어두지 않고, �
 - 운영 준비
   - MySQL 프로필과 Flyway migration
   - Docker 이미지(멀티 스테이지)와 Docker Compose 실행
-  - 상태 확인 주소 `/actuator/health`
+  - 상태 확인 주소 `/healthz`
   - 동시 요청에서의 중복 가입 · 중복 문제 등록을 `409` 로 응답
   - 잘못된 요청(깨진 JSON, 없는 주소, 지원하지 않는 메서드)을 `4xx` 공통 오류 형식으로 응답
 
@@ -342,7 +342,7 @@ docker compose down -v
 ```bash
 cp .env.example .env   # JWT_SECRET 에 32바이트 이상 임의 값을 넣습니다
 docker compose --profile app up -d --build
-curl http://localhost:8080/actuator/health
+curl http://localhost:8080/healthz
 BASE_URL=http://localhost:8080 ./scripts/smoke-test.sh
 ```
 

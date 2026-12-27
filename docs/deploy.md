@@ -77,7 +77,7 @@ Region 에서 Korea Central 을 고를 수 없거나 `RequestDisallowedByAzure` 
 ## 확인
 
 ```bash
-curl http://<고정 주소>:8080/actuator/health
+curl http://<고정 주소>:8080/healthz
 BASE_URL=http://<고정 주소>:8080 ./scripts/smoke-test.sh
 ```
 

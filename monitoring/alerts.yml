@@ -1,0 +1,37 @@
+# Author: Jiho Kim <rlawlgh0813@gmail.com>
+# 경보 규칙. 알림을 보내는 곳(Alertmanager)은 두지 않았다. 켜진 경보는 Prometheus 화면(/alerts)과 대시보드의 "경보" 칸에 보인다.
+# 기준값의 근거(평상시에 잰 값)는 docs/observability.md 에 있다.
+groups:
+  - name: algolog
+    rules:
+      - alert: 앱_응답_없음
+        expr: up{job="algolog"} == 0
+        for: 15s
+        annotations:
+          summary: 지표를 읽지 못한다. 앱이 죽었거나 멈췄다.
+
+      - alert: 응답_느림
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*|/healthz"}[1m]))) > 1
+        for: 30s
+        annotations:
+          summary: 전체 요청의 p95 응답 시간이 1초를 넘었다.
+
+      - alert: 서버_오류
+        expr: >
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[1m]))
+          / sum(rate(http_server_requests_seconds_count[1m])) > 0.01
+        for: 30s
+        annotations:
+          summary: 5xx 응답이 전체의 1% 를 넘었다.
+
+      - alert: DB_연결_대기
+        expr: hikaricp_connections_pending > 0
+        for: 15s
+        annotations:
+          summary: DB 연결을 얻으려고 기다리는 요청이 있다. 연결 풀이 모두 쓰이고 있다.
+
+      - alert: 통계_밀림
+        expr: algolog_outbox_pending > 1000 or sum(kafka_consumer_fetch_manager_records_lag) > 1000
+        for: 30s
+        annotations:
+          summary: 아직 통계에 반영하지 못한 이벤트가 1,000건을 넘었다.

@@ -30,6 +30,11 @@ spring:
       timeout: 200ms
       connect-timeout: 200ms
 
+# 지표(/actuator/prometheus)는 관리 포트로만 내보낸다. 이 포트는 서버 밖으로 열지 않고 Prometheus 만 읽는다.
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+
 logging:
   level:
     org.hibernate.SQL: info
